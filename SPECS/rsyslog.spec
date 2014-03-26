@@ -1,5 +1,3 @@
-%global _exec_prefix %{nil}
-%global _libdir %{_exec_prefix}/%{_lib}
 %define rsyslog_statedir %{_sharedstatedir}/rsyslog
 %define rsyslog_pkidir %{_sysconfdir}/pki/rsyslog
 %if 0%{?rhel} >= 7
@@ -14,8 +12,8 @@
 
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
-Version: 7.4.2
-Release: 4%{?dist}
+Version: 7.4.7
+Release: 6%{?dist}
 License: (GPLv3+ and ASL 2.0)
 Group: System Environment/Daemons
 URL: http://www.rsyslog.com/
@@ -28,13 +26,22 @@ Patch0: rsyslog-7.4.1-sd-service.patch
 Patch1: rsyslog-7.2.2-manpage-dbg-mode.patch
 # prevent modification of trusted properties (proposed upstream)
 Patch2: rsyslog-7.2.1-msg_c_nonoverwrite_merge.patch
+# sent upstream
+Patch3: rsyslog-7.4.7-bz1053669-imuxsock-wrn.patch
+# sent upstream
+Patch5: rsyslog-7.4.7-bz1030044-remove-ads.patch
 # merged upstream
-Patch3: rsyslog-7.3.15-imuxsock-warning.patch
-Patch4: rsyslog-7.4.2-imuxsock-rfc3339.patch
+Patch6: rsyslog-7.4.7-numeric-uid.patch
+# adapted from http://git.adiscon.com/?p=rsyslog.git;a=commitdiff;h=16207e3d55ac6bb15af6d50791d2c7462816de57
+Patch7: rsyslog-7.4.7-omelasticsearch-atomic-inst.patch
+Patch8: rsyslog-7.4.7-bz1052266-dont-link-libee.patch
+Patch9: rsyslog-7.4.7-bz1054171-omjournal-warning.patch
+Patch10: rsyslog-7.4.7-bz1038136-imjournal-message-loss.patch
 
 BuildRequires: bison
 BuildRequires: flex
 BuildRequires: json-c-devel
+BuildRequires: libestr-devel >= 0.1.9
 BuildRequires: libuuid-devel
 BuildRequires: pkgconfig
 BuildRequires: python-docutils
@@ -84,7 +91,7 @@ Requires: %name = %version-%release
 Summary: Log normalization support for rsyslog
 Group: System Environment/Daemons
 Requires: %name = %version-%release
-BuildRequires: libestr-devel libee-devel liblognorm-devel
+BuildRequires: libee-devel liblognorm-devel
 
 %package mmaudit
 Summary: Message modification module supporting Linux audit format
@@ -106,6 +113,7 @@ BuildRequires: libdbi-devel
 Summary: MySQL support for rsyslog
 Group: System Environment/Daemons
 Requires: %name = %version-%release
+BuildRequires: mysql >= 4.0
 BuildRequires: mysql-devel >= 4.0
 
 %if %{want_mongodb}
@@ -169,7 +177,7 @@ advanced features suitable for enterprise-class, encryption-protected syslog
 relay chains.
 
 %description crypto
-This package containes a module providing log file encryption and a
+This package contains a module providing log file encryption and a
 command line tool to process encrypted logs.
 
 %description doc
@@ -253,7 +261,12 @@ of source ports.
 %patch1 -p1
 %patch2 -p1
 %patch3 -p1
-%patch4 -p1
+%patch5 -p1
+%patch6 -p1
+%patch7 -p1
+%patch8 -p1
+%patch9 -p1
+%patch10 -p1
 
 %build
 %ifarch sparc64
@@ -335,6 +348,9 @@ rm -f %{buildroot}%{_libdir}/rsyslog/*.la
 # get rid of socket activation by default
 sed -i '/^Alias/s/^/;/;/^Requires=syslog.socket/s/^/;/' %{buildroot}%{_unitdir}/rsyslog.service
 
+# convert line endings from "\r\n" to "\n"
+cat tools/recover_qi.pl | tr -d '\r' > %{buildroot}%{_bindir}/rsyslog-recover-qi.pl
+
 %post
 for n in /var/log/{messages,secure,maillog,spooler}
 do
@@ -357,7 +373,9 @@ done
 %dir %{rsyslog_statedir}
 %dir %{rsyslog_pkidir}
 %{_sbindir}/rsyslogd
-%{_mandir}/*/*
+%attr(755,root,root) %{_bindir}/rsyslog-recover-qi.pl
+%{_mandir}/man5/rsyslog.conf.5.gz
+%{_mandir}/man8/rsyslogd.8.gz
 %{_unitdir}/rsyslog.service
 %config(noreplace) %{_sysconfdir}/rsyslog.conf
 %config(noreplace) %{_sysconfdir}/sysconfig/rsyslog
@@ -396,10 +414,13 @@ done
 %{_libdir}/rsyslog/pmsnare.so
 
 %files crypto
+%defattr(-,root,root)
 %{_bindir}/rscryutil
+%{_mandir}/man1/rscryutil.1.gz
 %{_libdir}/rsyslog/lmcry_gcry.so
 
 %files doc
+%defattr(-,root,root)
 %doc doc/*html
 
 %files elasticsearch
@@ -479,6 +500,68 @@ done
 %{_libdir}/rsyslog/omudpspoof.so
 
 %changelog
+* Wed Mar 26 2014 Tomas Heinrich <theinric@redhat.com> 7.4.7-6
+- disable the imklog plugin by default
+  the patch for rhbz#1038136 caused duplication of kernel messages since the
+  messages read by the imklog plugin were now also pulled in from journald
+  resolves: #1078654
+
+* Wed Feb 19 2014 Tomas Heinrich <theinric@redhat.com> 7.4.7-5
+- move the rscryutil man page to the crypto subpackage
+  resolves: #1056565
+- add a patch to prevent message loss in imjournal
+  rsyslog-7.4.7-bz1038136-imjournal-message-loss.patch
+  resolves: #1038136
+
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 7.4.7-4
+- Mass rebuild 2014-01-24
+
+* Mon Jan 20 2014 Tomas Heinrich <theinric@redhat.com> 7.4.7-3
+- replace rsyslog-7.3.15-imuxsock-warning.patch
+  with rsyslog-7.4.7-bz1053669-imuxsock-wrn.patch
+  resolves: #1053669
+- add rsyslog-7.4.7-bz1052266-dont-link-libee.patch to prevent
+  linking the main binary with libee
+  resolves: #1052266
+- add rsyslog-7.4.7-bz1054171-omjournal-warning.patch to fix
+  a condition for issuing a warning in omjournal
+  resolves: #1054171
+- drop the "v5" string from the conf file as it's misleading
+  resolves: #1040036
+
+* Wed Jan 15 2014 Honza Horak <hhorak@redhat.com> - 7.4.7-2
+- Rebuild for mariadb-libs
+  Related: #1045013
+
+* Mon Jan 06 2014 Tomas Heinrich <theinric@redhat.com> 7.4.7-1
+- rebase to 7.4.7
+  add requirement on libestr >= 0.1.9
+  resolves: #836485
+  resolves: #1020854
+  resolves: #1040036
+- drop patch 4; not needed anymore
+  rsyslog-7.4.2-imuxsock-rfc3339.patch
+- install the rsyslog-recover-qi.pl tool
+- fix a typo in a package description
+- add missing defattr directives
+- add a patch to remove references to Google ads in the html docs
+  rsyslog-7.4.7-bz1030044-remove-ads.patch
+  Resolves: #1030043
+- add a patch to allow numeric specification of UIDs/GUIDs
+  rsyslog-7.4.7-numeric-uid.patch
+  resolves: #1032198
+- change the installation prefix to "/usr"
+  resolves: #1032223
+- fix a bad date in the changelog
+  resolves: #1043622
+- resolve a build issue with missing mysql_config by adding
+  additional BuildRequires for the mysql package
+- add a patch to resolve build issue on ppc
+  rsyslog-7.4.7-omelasticsearch-atomic-inst.patch
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 7.4.2-5
+- Mass rebuild 2013-12-27
+
 * Wed Nov 06 2013 Tomas Heinrich <theinric@redhat.com> 7.4.2-4
 - add a patch to fix issues with rfc 3339 timestamp parsing
   resolves: #1020826
@@ -486,7 +569,7 @@ done
 * Fri Jul 12 2013 Jan Safranek <jsafrane@redhat.com> - 7.4.2-3
 - Rebuilt for new net-snmp
 
-* Tue Jul 10 2013 Tomas Heinrich <theinric@redhat.com> 7.4.2-2
+* Wed Jul 10 2013 Tomas Heinrich <theinric@redhat.com> 7.4.2-2
 - make compilation of the rabbitmq plugin optional
   resolves: #978919
 
