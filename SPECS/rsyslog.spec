@@ -13,7 +13,7 @@
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
 Version: 7.4.7
-Release: 6%{?dist}
+Release: 7%{?dist}
 License: (GPLv3+ and ASL 2.0)
 Group: System Environment/Daemons
 URL: http://www.rsyslog.com/
@@ -37,6 +37,7 @@ Patch7: rsyslog-7.4.7-omelasticsearch-atomic-inst.patch
 Patch8: rsyslog-7.4.7-bz1052266-dont-link-libee.patch
 Patch9: rsyslog-7.4.7-bz1054171-omjournal-warning.patch
 Patch10: rsyslog-7.4.7-bz1038136-imjournal-message-loss.patch
+Patch11: rsyslog-7.4.7-bz1142373-cve-2014-3634.patch
 
 BuildRequires: bison
 BuildRequires: flex
@@ -267,6 +268,7 @@ of source ports.
 %patch8 -p1
 %patch9 -p1
 %patch10 -p1
+%patch11 -p1
 
 %build
 %ifarch sparc64
@@ -500,6 +502,10 @@ done
 %{_libdir}/rsyslog/omudpspoof.so
 
 %changelog
+* Tue Oct 07 2014 Tomas Heinrich <theinric@redhat.com> 7.4.7-7
+- fix CVE-2014-3634
+  resolves: #1149152
+
 * Wed Mar 26 2014 Tomas Heinrich <theinric@redhat.com> 7.4.7-6
 - disable the imklog plugin by default
   the patch for rhbz#1038136 caused duplication of kernel messages since the
