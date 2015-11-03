@@ -13,7 +13,7 @@
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
 Version: 7.4.7
-Release: 7%{?dist}
+Release: 7%{?dist}.1
 License: (GPLv3+ and ASL 2.0)
 Group: System Environment/Daemons
 URL: http://www.rsyslog.com/
@@ -38,6 +38,7 @@ Patch8: rsyslog-7.4.7-bz1052266-dont-link-libee.patch
 Patch9: rsyslog-7.4.7-bz1054171-omjournal-warning.patch
 Patch10: rsyslog-7.4.7-bz1038136-imjournal-message-loss.patch
 Patch11: rsyslog-7.4.7-bz1142373-cve-2014-3634.patch
+Patch12: rsyslog-7.4.7-rhbz1249907-imjournal-default-tag.patch
 
 BuildRequires: bison
 BuildRequires: flex
@@ -269,6 +270,7 @@ of source ports.
 %patch9 -p1
 %patch10 -p1
 %patch11 -p1
+%patch12 -p1
 
 %build
 %ifarch sparc64
@@ -502,9 +504,13 @@ done
 %{_libdir}/rsyslog/omudpspoof.so
 
 %changelog
+* Thu Oct 22 2015 Tomas Heinrich <theinric@redhat.com> 7.4.7-7.el7_1.1
+- add a patch to enable setting a default TAG
+  resolves: rhbz#1249907
+
 * Tue Oct 07 2014 Tomas Heinrich <theinric@redhat.com> 7.4.7-7
 - fix CVE-2014-3634
-  resolves: #1149152
+  resolves: #1149153
 
 * Wed Mar 26 2014 Tomas Heinrich <theinric@redhat.com> 7.4.7-6
 - disable the imklog plugin by default
