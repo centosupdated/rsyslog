@@ -1,5 +1,6 @@
 %define rsyslog_statedir %{_sharedstatedir}/rsyslog
 %define rsyslog_pkidir %{_sysconfdir}/pki/rsyslog
+%define rsyslog_docdir %{_docdir}/%{name}-%{version}
 %if 0%{?rhel} >= 7
 %global want_hiredis 0
 %global want_mongodb 0
@@ -13,7 +14,7 @@
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
 Version: 7.4.7
-Release: 7%{?dist}.1
+Release: 12%{?dist}
 License: (GPLv3+ and ASL 2.0)
 Group: System Environment/Daemons
 URL: http://www.rsyslog.com/
@@ -27,8 +28,6 @@ Patch1: rsyslog-7.2.2-manpage-dbg-mode.patch
 # prevent modification of trusted properties (proposed upstream)
 Patch2: rsyslog-7.2.1-msg_c_nonoverwrite_merge.patch
 # sent upstream
-Patch3: rsyslog-7.4.7-bz1053669-imuxsock-wrn.patch
-# sent upstream
 Patch5: rsyslog-7.4.7-bz1030044-remove-ads.patch
 # merged upstream
 Patch6: rsyslog-7.4.7-numeric-uid.patch
@@ -38,7 +37,18 @@ Patch8: rsyslog-7.4.7-bz1052266-dont-link-libee.patch
 Patch9: rsyslog-7.4.7-bz1054171-omjournal-warning.patch
 Patch10: rsyslog-7.4.7-bz1038136-imjournal-message-loss.patch
 Patch11: rsyslog-7.4.7-bz1142373-cve-2014-3634.patch
-Patch12: rsyslog-7.4.7-rhbz1249907-imjournal-default-tag.patch
+Patch12: rsyslog-7.4.7-rhbz1151037-add-mmcount.patch
+Patch13: rsyslog-7.4.7-rhbz743890-imjournal-sanitize-msgs.patch
+Patch14: rsyslog-7.4.7-rhbz1184410-imuxsock-create-path.patch
+Patch15: rsyslog-7.4.7-rhbz1202489-path-creation-race.patch
+Patch16: rsyslog-7.4.7-rhbz1238713-html-docs.patch
+Patch17: rsyslog-7.4.7-rhbz1078878-division-by-zero.patch
+Patch18: rsyslog-7.4.7-rhbz1143846-clarify-SysSock.Use.patch
+Patch19: rsyslog-7.4.7-rhbz1151041-imuxsock-socket-limit.patch
+Patch20: rsyslog-7.4.7-rhbz1101602-imjournal-zero-bytes.patch
+Patch21: rsyslog-7.4.7-rhbz1188503-imjournal-default-tag.patch
+Patch22: rsyslog-7.4.7-rhbz1184402-imuxsock-hostname.patch
+Patch23: rsyslog-7.4.7-bz1254511-ppc64le_bug.patch
 
 BuildRequires: bison
 BuildRequires: flex
@@ -53,6 +63,7 @@ BuildRequires: zlib-devel
 
 Requires: logrotate >= 3.5.2
 Requires: bash >= 2.0
+Requires: libestr >= 0.1.9
 Requires(post): systemd
 Requires(preun): systemd
 Requires(postun): systemd
@@ -67,7 +78,7 @@ Requires: %name = %version-%release
 BuildRequires: libgcrypt-devel
 
 %package doc
-Summary: Documentation for rsyslog
+Summary: HTML Documentation for rsyslog
 Group: Documentation
 
 %package elasticsearch
@@ -150,6 +161,7 @@ BuildRequires: krb5-devel
 Summary: RELP protocol support for rsyslog
 Group: System Environment/Daemons
 Requires: %name = %version-%release
+Requires: librelp >= 1.0.3
 BuildRequires: librelp-devel >= 1.0.3
 
 %package gnutls
@@ -262,7 +274,6 @@ of source ports.
 %patch0 -p1
 %patch1 -p1
 %patch2 -p1
-%patch3 -p1
 %patch5 -p1
 %patch6 -p1
 %patch7 -p1
@@ -271,6 +282,17 @@ of source ports.
 %patch10 -p1
 %patch11 -p1
 %patch12 -p1
+%patch13 -p1
+%patch14 -p1
+%patch15 -p1
+%patch16 -p1
+%patch17 -p1
+%patch18 -p1
+%patch19 -p1
+%patch20 -p1
+%patch21 -p1
+%patch22 -p1
+%patch23 -p1
 
 %build
 %ifarch sparc64
@@ -303,6 +325,7 @@ export HIREDIS_LIBS=-L%{_libdir}
 	--enable-mail \
 	--enable-mmanon \
 	--enable-mmaudit \
+	--enable-mmcount \
 	--enable-mmjsonparse \
 	--enable-mmnormalize \
 	--enable-mmsnmptrapd \
@@ -342,12 +365,16 @@ install -d -m 755 %{buildroot}%{_sysconfdir}/logrotate.d
 install -d -m 755 %{buildroot}%{_sysconfdir}/rsyslog.d
 install -d -m 700 %{buildroot}%{rsyslog_statedir}
 install -d -m 700 %{buildroot}%{rsyslog_pkidir}
+install -d -m 755 %{buildroot}%{rsyslog_docdir}/html
 
 install -p -m 644 %{SOURCE2} %{buildroot}%{_sysconfdir}/rsyslog.conf
 install -p -m 644 %{SOURCE3} %{buildroot}%{_sysconfdir}/sysconfig/rsyslog
 install -p -m 644 %{SOURCE4} %{buildroot}%{_sysconfdir}/logrotate.d/syslog
-
-# get rid of *.la
+install -p -m 644 plugins/ommysql/createDB.sql %{buildroot}%{rsyslog_docdir}/mysql-createDB.sql
+install -p -m 644 plugins/ompgsql/createDB.sql %{buildroot}%{rsyslog_docdir}/pgsql-createDB.sql
+# extract documentation
+cp -r doc/*.{html,jpeg,jpg,png} %{buildroot}%{rsyslog_docdir}/html
+# get rid of libtool libraries
 rm -f %{buildroot}%{_libdir}/rsyslog/*.la
 # get rid of socket activation by default
 sed -i '/^Alias/s/^/;/;/^Requires=syslog.socket/s/^/;/' %{buildroot}%{_unitdir}/rsyslog.service
@@ -371,7 +398,10 @@ done
 
 %files
 %defattr(-,root,root,-)
-%doc AUTHORS COPYING* NEWS README ChangeLog
+%doc AUTHORS COPYING* ChangeLog
+%exclude %{rsyslog_docdir}/html
+%exclude %{rsyslog_docdir}/mysql-createDB.sql
+%exclude %{rsyslog_docdir}/pgsql-createDB.sql
 %dir %{_libdir}/rsyslog
 %dir %{_sysconfdir}/rsyslog.d
 %dir %{rsyslog_statedir}
@@ -404,6 +434,7 @@ done
 %{_libdir}/rsyslog/lmtcpsrv.so
 %{_libdir}/rsyslog/lmzlibw.so
 %{_libdir}/rsyslog/mmanon.so
+%{_libdir}/rsyslog/mmcount.so
 %{_libdir}/rsyslog/omjournal.so
 %{_libdir}/rsyslog/ommail.so
 %{_libdir}/rsyslog/omprog.so
@@ -425,7 +456,7 @@ done
 
 %files doc
 %defattr(-,root,root)
-%doc doc/*html
+%doc %{rsyslog_docdir}/html
 
 %files elasticsearch
 %defattr(-,root,root)
@@ -459,7 +490,7 @@ done
 
 %files mysql
 %defattr(-,root,root)
-%doc plugins/ommysql/createDB.sql
+%doc %{rsyslog_docdir}/mysql-createDB.sql
 %{_libdir}/rsyslog/ommysql.so
 
 %if %{want_mongodb}
@@ -471,7 +502,7 @@ done
 
 %files pgsql
 %defattr(-,root,root)
-%doc plugins/ompgsql/createDB.sql
+%doc %{rsyslog_docdir}/pgsql-createDB.sql
 %{_libdir}/rsyslog/ompgsql.so
 
 %if %{want_rabbitmq}
@@ -504,9 +535,58 @@ done
 %{_libdir}/rsyslog/omudpspoof.so
 
 %changelog
-* Thu Oct 22 2015 Tomas Heinrich <theinric@redhat.com> 7.4.7-7.el7_1.1
+* Fri Aug 28 2015 Tomas Heinrich <theinric@redhat.com> 7.4.7-12
+- amend the patch for rhbz#1151041
+  resolves: rhbz#1257150
+
+* Tue Aug 18 2015 Radovan Sroka <rsroka@redhat.com> 7.4.7-11
+- add patch that resolves config.guess system-recognition on ppc64le architecture
+  resolves: rhbz:1254511
+
+* Mon Aug 03 2015 Tomas Heinrich <theinric@redhat.com> 7.4.7-10
+- add a patch to prevent field truncation in imjournal
+  resolves: rhbz#1101602
 - add a patch to enable setting a default TAG
-  resolves: rhbz#1249907
+  resolves: rhbz#1188503
+- add a patch to fix a nonfunction hostname setting in imuxsock
+  resolves: rhbz#1184402
+
+* Mon Jul 20 2015 Tomas Heinrich <theinric@redhat.com> 7.4.7-9
+- update the patch fixing a race condition in directory creation
+  resolves: rhbz#1202489
+- improve provided documentation
+  - move documentation from all subpackages under a single directory
+  - add missing images
+  - remove doc files without content
+  - add a patch making various corrections to the HTML documentation
+  resolves: rhbz#1238713
+- add a patch to prevent division-by-zero errors
+  resolves: rhbz#1078878
+- add a patch to clarify usage of the SysSock.Use option
+  resolves: rhbz#1143846
+- add a patch to support arbitrary number of listeners in imuxsock
+  - drop patch for rhbz#1053669 as it has been merged into this one
+  resolves: rhbz#1151041
+
+* Fri Jul 03 2015 Tomas Heinrich <theinric@redhat.com> 7.4.7-8
+- modify the service file to automatically restart rsyslog on failure
+  resolves: rhbz#1061322
+- add explicitly versioned dependencies on libraries which do not have
+  correctly versioned sonames
+  resolves: rhbz#1107839
+- make logrotate tolerate missing log files
+  resolves: rhbz#1144465
+- backport the mmcount plugin
+  resolves: rhbz#1151037
+- set the default service umask to 0066
+  resolves: rhbz#1228192
+- add a patch to make imjournal sanitize messages as imuxsock does it
+  resolves: rhbz#743890
+- add a patch to fix a bug preventing certain imuxsock directives from
+  taking effect
+  resolves: rhbz#1184410
+- add a patch to fix a race condition in directory creation
+  resolves: rhbz#1202489
 
 * Tue Oct 07 2014 Tomas Heinrich <theinric@redhat.com> 7.4.7-7
 - fix CVE-2014-3634
