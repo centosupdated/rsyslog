@@ -14,7 +14,7 @@
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
 Version: 7.4.7
-Release: 12%{?dist}
+Release: 16%{?dist}
 License: (GPLv3+ and ASL 2.0)
 Group: System Environment/Daemons
 URL: http://www.rsyslog.com/
@@ -49,6 +49,18 @@ Patch20: rsyslog-7.4.7-rhbz1101602-imjournal-zero-bytes.patch
 Patch21: rsyslog-7.4.7-rhbz1188503-imjournal-default-tag.patch
 Patch22: rsyslog-7.4.7-rhbz1184402-imuxsock-hostname.patch
 Patch23: rsyslog-7.4.7-bz1254511-ppc64le_bug.patch
+Patch24: rsyslog-7.4.7-rhbz1224336-ruleset-crash.patch
+Patch25: rsyslog-7.4.7-rhbz1216957-imjournal-ste-file.patch
+Patch26: rsyslog-7.4.7-rhbz1214257-maxMessageSize.patch
+Patch27: rsyslog-7.4.7-rhbz1282687-ruleset-parser-crash.patch
+Patch28: rsyslog-7.4.7-rhbz1312459-partial-msg-loss.patch
+Patch29: rsyslog-7.4.7-rhbz1223566-imrelp-multi-ruleset.patch
+Patch30: rsyslog-7.4.7-rhbz1295798-shutdown-delay.patch
+Patch31: rsyslog-7.4.7-rhbz1146237-mmutf8fix.patch
+Patch32: rsyslog-7.4.7-rhbz1263853-startup-order.patch
+Patch33: rsyslog-7.4.7-rhbz1245194-imjournal-ste-file.patch
+Patch34: rsyslog-7.4.7-rhbz1303617-imfile-wildcards.patch
+Patch35: rsyslog-7.4.7-rhbz1222746-json-race.patch
 
 BuildRequires: bison
 BuildRequires: flex
@@ -293,6 +305,18 @@ of source ports.
 %patch21 -p1
 %patch22 -p1
 %patch23 -p1
+%patch24 -p1
+%patch25 -p1
+%patch26 -p1
+%patch27 -p1
+%patch28 -p1
+%patch29 -p1
+%patch30 -p1
+%patch31 -p1
+%patch32 -p1
+%patch33 -p1
+%patch34 -p1
+%patch35 -p1
 
 %build
 %ifarch sparc64
@@ -329,6 +353,7 @@ export HIREDIS_LIBS=-L%{_libdir}
 	--enable-mmjsonparse \
 	--enable-mmnormalize \
 	--enable-mmsnmptrapd \
+	--enable-mmutf8fix \
 	--enable-mysql \
 %if %{want_hiredis}
 	--enable-omhiredis \
@@ -435,6 +460,7 @@ done
 %{_libdir}/rsyslog/lmzlibw.so
 %{_libdir}/rsyslog/mmanon.so
 %{_libdir}/rsyslog/mmcount.so
+%{_libdir}/rsyslog/mmutf8fix.so
 %{_libdir}/rsyslog/omjournal.so
 %{_libdir}/rsyslog/ommail.so
 %{_libdir}/rsyslog/omprog.so
@@ -535,6 +561,38 @@ done
 %{_libdir}/rsyslog/omudpspoof.so
 
 %changelog
+* Thu Jul 14 2016 Tomas Heinrich <theinric@redhat.com> 7.4.7-16
+- add a patch to prevent races in libjson-c calls
+  resolves: rhbz#1222746
+
+* Sun Jul 10 2016 Tomas Heinrich <theinric@redhat.com> 7.4.7-15
+- add a patch to make state file handling in imjournal more robust
+  resolves: rhbz#1245194
+- add a patch to support wildcards in imfile
+  resolves: rhbz#1303617
+
+* Fri May 20 2016 Tomas Heinrich <theinric@redhat.com> 7.4.7-14
+- add a patch to prevent loss of partial messages
+  resolves: rhbz#1312459
+- add a patch to allow multiple rulesets in imrelp
+  resolves: rhbz#1223566
+- add a patch to fix a race condition during shutdown
+  resolves: rhbz#1295798
+- add a patch to backport the mmutf8fix plugin
+  resolves: rhbz#1146237
+- add a patch to order service startup after the network
+  resolves: rhbz#1263853
+
+* Mon May 16 2016 Tomas Heinrich <theinric@redhat.com> 7.4.7-13
+- add a patch to prevent crashes when using multiple rulesets
+  resolves: rhbz#1224336
+- add a patch to keep the imjournal state file updated
+  resolves: rhbz#1216957
+- add a patch to fix an undefined behavior caused by the maxMessageSize directive
+  resolves: rhbz#1214257
+- add a patch to prevent crashes when using rulesets with a parser
+  resolves: rhbz#1282687
+
 * Fri Aug 28 2015 Tomas Heinrich <theinric@redhat.com> 7.4.7-12
 - amend the patch for rhbz#1151041
   resolves: rhbz#1257150
