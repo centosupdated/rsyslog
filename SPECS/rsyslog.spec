@@ -13,64 +13,29 @@
 
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
-Version: 7.4.7
-Release: 16%{?dist}
+Version: 8.24.0
+Release: 12%{?dist}
 License: (GPLv3+ and ASL 2.0)
 Group: System Environment/Daemons
 URL: http://www.rsyslog.com/
 Source0: http://www.rsyslog.com/files/download/rsyslog/%{name}-%{version}.tar.gz
+Source1: http://www.rsyslog.com/files/download/rsyslog/%{name}-doc-%{version}.tar.gz
 Source2: rsyslog.conf
 Source3: rsyslog.sysconfig
 Source4: rsyslog.log
-# tweak the upstream service file to honour configuration from /etc/sysconfig/rsyslog
-Patch0: rsyslog-7.4.1-sd-service.patch
-Patch1: rsyslog-7.2.2-manpage-dbg-mode.patch
-# prevent modification of trusted properties (proposed upstream)
-Patch2: rsyslog-7.2.1-msg_c_nonoverwrite_merge.patch
-# sent upstream
-Patch5: rsyslog-7.4.7-bz1030044-remove-ads.patch
-# merged upstream
-Patch6: rsyslog-7.4.7-numeric-uid.patch
-# adapted from http://git.adiscon.com/?p=rsyslog.git;a=commitdiff;h=16207e3d55ac6bb15af6d50791d2c7462816de57
-Patch7: rsyslog-7.4.7-omelasticsearch-atomic-inst.patch
-Patch8: rsyslog-7.4.7-bz1052266-dont-link-libee.patch
-Patch9: rsyslog-7.4.7-bz1054171-omjournal-warning.patch
-Patch10: rsyslog-7.4.7-bz1038136-imjournal-message-loss.patch
-Patch11: rsyslog-7.4.7-bz1142373-cve-2014-3634.patch
-Patch12: rsyslog-7.4.7-rhbz1151037-add-mmcount.patch
-Patch13: rsyslog-7.4.7-rhbz743890-imjournal-sanitize-msgs.patch
-Patch14: rsyslog-7.4.7-rhbz1184410-imuxsock-create-path.patch
-Patch15: rsyslog-7.4.7-rhbz1202489-path-creation-race.patch
-Patch16: rsyslog-7.4.7-rhbz1238713-html-docs.patch
-Patch17: rsyslog-7.4.7-rhbz1078878-division-by-zero.patch
-Patch18: rsyslog-7.4.7-rhbz1143846-clarify-SysSock.Use.patch
-Patch19: rsyslog-7.4.7-rhbz1151041-imuxsock-socket-limit.patch
-Patch20: rsyslog-7.4.7-rhbz1101602-imjournal-zero-bytes.patch
-Patch21: rsyslog-7.4.7-rhbz1188503-imjournal-default-tag.patch
-Patch22: rsyslog-7.4.7-rhbz1184402-imuxsock-hostname.patch
-Patch23: rsyslog-7.4.7-bz1254511-ppc64le_bug.patch
-Patch24: rsyslog-7.4.7-rhbz1224336-ruleset-crash.patch
-Patch25: rsyslog-7.4.7-rhbz1216957-imjournal-ste-file.patch
-Patch26: rsyslog-7.4.7-rhbz1214257-maxMessageSize.patch
-Patch27: rsyslog-7.4.7-rhbz1282687-ruleset-parser-crash.patch
-Patch28: rsyslog-7.4.7-rhbz1312459-partial-msg-loss.patch
-Patch29: rsyslog-7.4.7-rhbz1223566-imrelp-multi-ruleset.patch
-Patch30: rsyslog-7.4.7-rhbz1295798-shutdown-delay.patch
-Patch31: rsyslog-7.4.7-rhbz1146237-mmutf8fix.patch
-Patch32: rsyslog-7.4.7-rhbz1263853-startup-order.patch
-Patch33: rsyslog-7.4.7-rhbz1245194-imjournal-ste-file.patch
-Patch34: rsyslog-7.4.7-rhbz1303617-imfile-wildcards.patch
-Patch35: rsyslog-7.4.7-rhbz1222746-json-race.patch
 
+BuildRequires: automake
+BuildRequires: autoconf
+BuildRequires: libtool
 BuildRequires: bison
 BuildRequires: flex
-BuildRequires: json-c-devel
+BuildRequires: libfastjson-devel
 BuildRequires: libestr-devel >= 0.1.9
 BuildRequires: libuuid-devel
 BuildRequires: pkgconfig
 BuildRequires: python-docutils
-# make sure systemd is in a version that isn't affected by rhbz#974132
-BuildRequires: systemd-devel >= 204-8
+# it depens on rhbz#1419228
+BuildRequires: systemd-devel >= 219-39
 BuildRequires: zlib-devel
 
 Requires: logrotate >= 3.5.2
@@ -82,6 +47,36 @@ Requires(postun): systemd
 
 Provides: syslog
 Obsoletes: sysklogd < 1.5-11
+
+# tweak the upstream service file to honour configuration from /etc/sysconfig/rsyslog
+Patch0: rsyslog-8.24.0-sd-service.patch
+Patch1: rsyslog-8.24.0-msg_c_nonoverwrite_merge.patch
+Patch2: rsyslog-8.24.0-rhbz1188503-imjournal-default-tag.patch
+
+Patch3: rsyslog-8.24.0-rhbz1303617-imfile-wildcards.patch
+Patch4: rsyslog-8.24.0-doc-polling-by-default.patch
+Patch5: rsyslog-8.24.0-rhbz1399569-flushontxend.patch
+Patch6: rsyslog-8.24.0-rhbz1400594-tls-config.patch
+Patch7: rsyslog-8.24.0-rhbz1401870-watermark.patch
+
+Patch8: rsyslog-8.24.0-rhbz1403831-missing-cmd-line-switches.patch
+Patch9: rsyslog-8.24.0-rhbz1245194-imjournal-ste-file.patch
+Patch10: rsyslog-8.24.0-rhbz1286707-recover_qi-doc.patch
+Patch11: rsyslog-8.24.0-rhbz1088021-systemd-time-backwards.patch
+Patch12: rsyslog-8.24.0-rhbz1403907-imudp-deprecated-parameter.patch
+Patch13: rsyslog-8.24.0-rhbz1196230-ratelimit-add-source.patch
+Patch14: rsyslog-8.24.0-rhbz1422789-missing-chdir-w-chroot.patch
+Patch15: rsyslog-8.24.0-rhbz1422414-glbDoneLoadCnf-segfault.patch
+Patch16: rsyslog-8.24.0-rhbz1427828-set-unset-not-checking-varName.patch
+
+Patch17: rsyslog-8.24.0-rhbz1427821-backport-num2ipv4.patch
+Patch18: rsyslog-8.24.0-rhbz1427821-str2num-emty-string-handle.patch
+
+Patch19: rsyslog-8.24.0-rhbz1165236-snmp-mib.patch
+Patch20: rsyslog-8.24.0-rhbz1419228-journal-switch-persistent.patch
+Patch21: rsyslog-8.24.0-rhbz1431616-pmrfc3164sd-backport.patch
+
+Patch22: rsyslog-8.24.0-rhbz1056548-getaddrinfo.patch
 
 %package crypto
 Summary: Encryption support
@@ -282,49 +277,51 @@ spoof the sender address. Also, it enables to circle through a number
 of source ports.
 
 %prep
-%setup -q
-%patch0 -p1
-%patch1 -p1
-%patch2 -p1
-%patch5 -p1
-%patch6 -p1
-%patch7 -p1
-%patch8 -p1
-%patch9 -p1
+# set up rsyslog-doc sources
+%setup -q -a 1 -T -c
 %patch10 -p1
-%patch11 -p1
-%patch12 -p1
-%patch13 -p1
-%patch14 -p1
-%patch15 -p1
-%patch16 -p1
-%patch17 -p1
-%patch18 -p1
-%patch19 -p1
-%patch20 -p1
-%patch21 -p1
-%patch22 -p1
-%patch23 -p1
-%patch24 -p1
-%patch25 -p1
-%patch26 -p1
-%patch27 -p1
-%patch28 -p1
-%patch29 -p1
-%patch30 -p1
-%patch31 -p1
-%patch32 -p1
-%patch33 -p1
-%patch34 -p1
-%patch35 -p1
+rm -r LICENSE README.md build.sh source build/objects.inv
+mv build doc
+
+# set up rsyslog sources
+%setup -q -D
+
+%patch0 -p1 -b .service
+%patch1 -p1 -b .msg_merge
+%patch2 -p1 -b .default_tag
+%patch3 -p1 -b .wildcards
+%patch4 -p1 -b .doc-polling
+
+%patch5 -p1 -b .flushontxend
+%patch6 -p1 -b .tls-config
+%patch7 -p1 -b .watermark 
+
+%patch8 -p1 -b .missg-cmd-line-switches
+%patch9 -p1 -b .ste-file
+#%%patch10 is applied right after doc setup 
+%patch11 -p1 -b .systemd-time
+%patch12 -p1 -b .imudp-deprecated-parameter
+%patch13 -p1 -b .ratelimit-add-source
+%patch14 -p1 -b .missing-chdir-w-chroot
+%patch15 -p1 -b .glbDoneLoadCnf-segfault
+%patch16 -p1 -b .set-unset-check-varName
+
+%patch17 -p1 -b .num2ipv4
+%patch18 -p1 -b .str2num-handle-emty-strings
+%patch19 -p1 -b .snmp-mib
+%patch20 -p1 -b .journal-switch
+%patch21 -p1 -b .pmrfc3164sd
+%patch22 -p1 -b .getaddrinfo
+
+autoreconf 
 
 %build
 %ifarch sparc64
 #sparc64 need big PIE
-export CFLAGS="$RPM_OPT_FLAGS -fPIE -DSYSLOGD_PIDNAME=\\\"syslogd.pid\\\""
+export CFLAGS="$RPM_OPT_FLAGS -fPIE -DPATH_PIDFILE=\\\"/var/run/syslogd.pid\\\""
 export LDFLAGS="-pie -Wl,-z,relro -Wl,-z,now"
 %else
-export CFLAGS="$RPM_OPT_FLAGS -fpie -DSYSLOGD_PIDNAME=\\\"syslogd.pid\\\""
+export CFLAGS="$RPM_OPT_FLAGS -fpie -DPATH_PIDFILE=\\\"/var/run/syslogd.pid\\\""
 export LDFLAGS="-pie -Wl,-z,relro -Wl,-z,now"
 %endif
 
@@ -337,7 +334,9 @@ export HIREDIS_LIBS=-L%{_libdir}
 	--prefix=/usr \
 	--disable-static \
 	--disable-testbench \
+	--disable-liblogging-stdlog \
 	--enable-elasticsearch \
+	--enable-generate-man-pages \
 	--enable-gnutls \
 	--enable-gssapi-krb5 \
 	--enable-imdiag \
@@ -366,6 +365,7 @@ export HIREDIS_LIBS=-L%{_libdir}
 %if %{want_rabbitmq}
 	--enable-omrabbitmq \
 %endif
+	--enable-omruleset \
 	--enable-omstdout \
 	--enable-omudpspoof \
 	--enable-omuxsock \
@@ -398,7 +398,7 @@ install -p -m 644 %{SOURCE4} %{buildroot}%{_sysconfdir}/logrotate.d/syslog
 install -p -m 644 plugins/ommysql/createDB.sql %{buildroot}%{rsyslog_docdir}/mysql-createDB.sql
 install -p -m 644 plugins/ompgsql/createDB.sql %{buildroot}%{rsyslog_docdir}/pgsql-createDB.sql
 # extract documentation
-cp -r doc/*.{html,jpeg,jpg,png} %{buildroot}%{rsyslog_docdir}/html
+cp -r doc/* %{buildroot}%{rsyslog_docdir}/html
 # get rid of libtool libraries
 rm -f %{buildroot}%{_libdir}/rsyslog/*.la
 # get rid of socket activation by default
@@ -460,6 +460,7 @@ done
 %{_libdir}/rsyslog/lmzlibw.so
 %{_libdir}/rsyslog/mmanon.so
 %{_libdir}/rsyslog/mmcount.so
+%{_libdir}/rsyslog/mmexternal.so
 %{_libdir}/rsyslog/mmutf8fix.so
 %{_libdir}/rsyslog/omjournal.so
 %{_libdir}/rsyslog/ommail.so
@@ -561,6 +562,78 @@ done
 %{_libdir}/rsyslog/omudpspoof.so
 
 %changelog
+* Wed May 10 2017 Radovan Sroka <rsroka@redhat.com> - 8.24.0-12
+- added BuildRequires for systemd >= 219-39 depents on rhbz#1419228
+
+* Tue May 09 2017 Radovan Sroka <rsroka@redhat.com> - 8.24.0-11
+RHEL 7.4 ERRATUM
+- added new patch that backports num2ipv4 due to rhbz#1427821
+  resolves: rhbz#1427821
+- enable pmrfc3164sd module
+  resolves: rhbz#1431616
+
+* Wed May 03 2017 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-10
+RHEL 7.4 ERRATUM
+- edited patches Patch19 and Patch21
+  resolves: rhbz#1419228(coverity scan problems)
+  resolves: rhbz#1056548(failed QA, coverity scan problems)
+
+* Tue May 02 2017 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-9
+RHEL 7.4 ERRATUM
+- added autoreconf call
+- added patch to replace gethostbyname with getaddrinfo call
+  resolves: rhbz#1056548(failed QA)
+
+* Wed Apr 19 2017 Radovan Sroka <rsroka@redhat.com> - 8.24.0-8
+RHEL 7.4 ERRATUM
+- added dependency automake autoconf libtool due to yum-builddep
+- reenable omruleset module
+  resolves: rhbz#1431615
+  resolves: rhbz#1428403
+  resolves: rhbz#1427821(fix regression, failed QA)
+  resolves: rhbz#1432069
+- resolves: rhbz#1165236
+  resolves: rhbz#1419228
+  resolves: rhbz#1431616 
+  resolves: rhbz#1196230(failed QA)
+
+* Thu Mar 02 2017 Radovan Sroka <rsroka@redhat.com> - 8.24.0-7
+- reverted logrotate file that was added by mistake
+
+* Wed Mar 01 2017 Radovan Sroka <rsroka@redhat.com> - 8.24.0-6
+- RHEL 7.4 ERRATUM
+- rsyslog rebase to 8.24
+- added patch to prevent segfault while setting aclResolveHostname
+  config options
+  resolves: rhbz#1422414
+- added patch to check config variable names at startup
+  resolves: rhbz#1427828
+- added patch for str2num to handle empty strings
+  resolves: rhbz#1427821
+- fixed typo in added-chdir patch
+  resolves: rhbz#1422789
+- added patch to log source process when beginning rate-limiting
+  resolves: rhbz#1196230
+- added patch to chdir after chroot
+  resolves: rhbz#1422789
+- added patch to remove "inputname" imudp module parameter 
+  deprecation warnings
+  resolves: rhbz#1403907
+- added patch which resolves situation when time goes backwards
+  and statefile is invalid
+  resolves rhbz#1088021
+- added a patch to bring back deprecated cmd-line switches and
+  remove associated warnings
+  resolves: rhbz#1403831
+- added documentation recover_qi.pl
+  resolves: rhbz#1286707
+- add another setup for doc package
+- add --enable-generate-man-pages to configure parameters;
+  the rscryutil man page isn't generated without it
+  https://github.com/rsyslog/rsyslog/pull/469
+- enable mmcount, mmexternal modules
+- remove omruleset and pmrfc3164sd modules
+
 * Thu Jul 14 2016 Tomas Heinrich <theinric@redhat.com> 7.4.7-16
 - add a patch to prevent races in libjson-c calls
   resolves: rhbz#1222746
