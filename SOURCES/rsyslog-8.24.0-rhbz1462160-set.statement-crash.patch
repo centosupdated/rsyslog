@@ -1,20 +1,7 @@
-From 5fb2e24e4820b4ae206eb250be8d464fcb97879f Mon Sep 17 00:00:00 2001
-From: Tomas Sykora <tosykora@redhat.com>
-Date: Tue, 15 Nov 2016 06:32:58 -0500
-Subject: [PATCH 3/4] Rebased from: Patch21:
- rsyslog-7.4.7-rhbz1188503-imjournal-default-tag.patch
-
-Resolves:
-rhbz#1188503
----
- plugins/imjournal/imjournal.c | 63 ++++++++++++++++++++++++++++---------------
- 1 file changed, 42 insertions(+), 21 deletions(-)
-
-diff --git a/plugins/imjournal/imjournal.c b/plugins/imjournal/imjournal.c
-index 41fe8c6..d4ea0d5 100644
---- a/plugins/imjournal/imjournal.c
-+++ b/plugins/imjournal/imjournal.c
-@@ -76,6 +76,7 @@ static struct configSettings_s {
+diff -up ./plugins/imjournal/imjournal.c.default_tag ./plugins/imjournal/imjournal.c
+--- ./plugins/imjournal/imjournal.c.default_tag	2017-01-10 04:00:04.000000000 -0500
++++ ./plugins/imjournal/imjournal.c	2017-08-28 07:55:19.545930923 -0400
+@@ -78,6 +78,7 @@ static struct configSettings_s {
  	int iDfltSeverity;
  	int iDfltFacility;
  	int bUseJnlPID;
@@ -22,7 +9,7 @@ index 41fe8c6..d4ea0d5 100644
  } cs;
  
  static rsRetVal facilityHdlr(uchar **pp, void *pVal);
-@@ -90,6 +91,7 @@ static struct cnfparamdescr modpdescr[] = {
+@@ -93,6 +94,7 @@ static struct cnfparamdescr modpdescr[]
  	{ "defaultseverity", eCmdHdlrSeverity, 0 },
  	{ "defaultfacility", eCmdHdlrString, 0 },
  	{ "usepidfromsystem", eCmdHdlrBinary, 0 },
@@ -30,7 +17,7 @@ index 41fe8c6..d4ea0d5 100644
  };
  static struct cnfparamblk modpblk =
  	{ CNFPARAMBLK_VERSION,
-@@ -100,6 +102,7 @@ static struct cnfparamblk modpblk =
+@@ -103,6 +105,7 @@ static struct cnfparamblk modpblk =
  #define DFLT_persiststateinterval 10
  #define DFLT_SEVERITY pri2sev(LOG_NOTICE)
  #define DFLT_FACILITY pri2fac(LOG_USER)
@@ -38,7 +25,7 @@ index 41fe8c6..d4ea0d5 100644
  
  static int bLegacyCnfModGlobalsPermitted = 1;/* are legacy module-global config parameters permitted? */
  
-@@ -191,8 +194,13 @@ enqMsg(uchar *msg, uchar *pszTag, int iFacility, int iSeverity, struct timeval *
+@@ -194,8 +197,13 @@ enqMsg(uchar *msg, uchar *pszTag, int iF
  	}
  	MsgSetFlowControlType(pMsg, eFLOWCTL_LIGHT_DELAY);
  	MsgSetInputName(pMsg, pInputName);
@@ -52,7 +39,7 @@ index 41fe8c6..d4ea0d5 100644
  	if(len > 0)
  		parser.SanitizeMsg(pMsg);
  	MsgSetMSGoffs(pMsg, 0);	/* we do not have a header... */
-@@ -230,7 +238,7 @@ readjournal(void)
+@@ -233,7 +241,7 @@ readjournal(void)
  
  	/* Information from messages */
  	char *message = NULL;
@@ -61,7 +48,7 @@ index 41fe8c6..d4ea0d5 100644
  	char *sys_iden_help = NULL;
  
  	const void *get;
-@@ -291,29 +299,34 @@ readjournal(void)
+@@ -294,29 +302,34 @@ readjournal(void)
  	/* Get message identifier, client pid and add ':' */
  	if (sd_journal_get_data(j, "SYSLOG_IDENTIFIER", &get, &length) >= 0) {
  		CHKiRet(sanitizeValue(((const char *)get) + 18, length - 18, &sys_iden));
@@ -116,7 +103,18 @@ index 41fe8c6..d4ea0d5 100644
  	}
  
  	json = json_object_new_object();
-@@ -606,12 +619,15 @@ CODESTARTbeginCnfLoad
+@@ -585,6 +598,10 @@ CODESTARTrunInput
+ 		pid_field_name = "SYSLOG_PID";
+ 	}
+ 
++	if (cs.dfltTag == NULL) {
++		cs.dfltTag = strdup(DFLT_TAG);
++	}
++
+ 	/* this is an endless loop - it is terminated when the thread is
+ 	 * signalled to do so. This, however, is handled by the framework.
+ 	 */
+@@ -633,6 +650,7 @@ CODESTARTbeginCnfLoad
  	cs.ratelimitInterval = 600;
  	cs.iDfltSeverity = DFLT_SEVERITY;
  	cs.iDfltFacility = DFLT_FACILITY;
@@ -124,15 +122,7 @@ index 41fe8c6..d4ea0d5 100644
  	cs.bUseJnlPID = 0;
  ENDbeginCnfLoad
  
- 
- BEGINendCnfLoad
- CODESTARTendCnfLoad
-+	if (cs.dfltTag == NULL)
-+		cs.dfltTag = strdup(DFLT_TAG);
- ENDendCnfLoad
- 
- 
-@@ -628,6 +644,7 @@ ENDactivateCnf
+@@ -655,6 +673,7 @@ ENDactivateCnf
  BEGINfreeCnf
  CODESTARTfreeCnf
  	free(cs.stateFile);
@@ -140,7 +130,7 @@ index 41fe8c6..d4ea0d5 100644
  ENDfreeCnf
  
  /* open journal */
-@@ -710,6 +727,8 @@ CODESTARTsetModCnf
+@@ -739,6 +758,8 @@ CODESTARTsetModCnf
  			free(fac);
  		} else if (!strcmp(modpblk.descr[i].name, "usepidfromsystem")) {
  			cs.bUseJnlPID = (int) pvals[i].val.d.n;
@@ -149,7 +139,7 @@ index 41fe8c6..d4ea0d5 100644
  		} else {
  			dbgprintf("imjournal: program error, non-handled "
  				"param '%s' in beginCnfLoad\n", modpblk.descr[i].name);
-@@ -770,6 +789,8 @@ CODEmodInit_QueryRegCFSLineHdlr
+@@ -799,6 +820,8 @@ CODEmodInit_QueryRegCFSLineHdlr
  		facilityHdlr, &cs.iDfltFacility, STD_LOADABLE_MODULE_ID));
  	CHKiRet(omsdRegCFSLineHdlr((uchar *)"imjournalusepidfromsystem", 0, eCmdHdlrBinary,
  		NULL, &cs.bUseJnlPID, STD_LOADABLE_MODULE_ID));
@@ -158,6 +148,3 @@ index 41fe8c6..d4ea0d5 100644
  ENDmodInit
  /* vim:set ai:
   */
--- 
-2.7.4
-

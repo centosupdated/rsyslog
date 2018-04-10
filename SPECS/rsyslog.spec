@@ -14,9 +14,10 @@
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
 Version: 8.24.0
-Release: 12%{?dist}
+Release: 16%{?dist}
 License: (GPLv3+ and ASL 2.0)
 Group: System Environment/Daemons
+ExcludeArch: i686 ppc s390
 URL: http://www.rsyslog.com/
 Source0: http://www.rsyslog.com/files/download/rsyslog/%{name}-%{version}.tar.gz
 Source1: http://www.rsyslog.com/files/download/rsyslog/%{name}-doc-%{version}.tar.gz
@@ -34,6 +35,7 @@ BuildRequires: libestr-devel >= 0.1.9
 BuildRequires: libuuid-devel
 BuildRequires: pkgconfig
 BuildRequires: python-docutils
+BuildRequires: python-sphinx
 # it depens on rhbz#1419228
 BuildRequires: systemd-devel >= 219-39
 BuildRequires: zlib-devel
@@ -51,7 +53,7 @@ Obsoletes: sysklogd < 1.5-11
 # tweak the upstream service file to honour configuration from /etc/sysconfig/rsyslog
 Patch0: rsyslog-8.24.0-sd-service.patch
 Patch1: rsyslog-8.24.0-msg_c_nonoverwrite_merge.patch
-Patch2: rsyslog-8.24.0-rhbz1188503-imjournal-default-tag.patch
+#Patch2: rsyslog-8.24.0-rhbz1188503-imjournal-default-tag.patch
 
 Patch3: rsyslog-8.24.0-rhbz1303617-imfile-wildcards.patch
 Patch4: rsyslog-8.24.0-doc-polling-by-default.patch
@@ -61,7 +63,7 @@ Patch7: rsyslog-8.24.0-rhbz1401870-watermark.patch
 
 Patch8: rsyslog-8.24.0-rhbz1403831-missing-cmd-line-switches.patch
 Patch9: rsyslog-8.24.0-rhbz1245194-imjournal-ste-file.patch
-Patch10: rsyslog-8.24.0-rhbz1286707-recover_qi-doc.patch
+Patch10: rsyslog-8.24.0-rhbz1507028-recover_qi-doc.patch
 Patch11: rsyslog-8.24.0-rhbz1088021-systemd-time-backwards.patch
 Patch12: rsyslog-8.24.0-rhbz1403907-imudp-deprecated-parameter.patch
 Patch13: rsyslog-8.24.0-rhbz1196230-ratelimit-add-source.patch
@@ -78,6 +80,13 @@ Patch21: rsyslog-8.24.0-rhbz1431616-pmrfc3164sd-backport.patch
 
 Patch22: rsyslog-8.24.0-rhbz1056548-getaddrinfo.patch
 
+Patch23: rsyslog-8.24.0-rhbz1401456-sd-service-network.patch
+Patch24: rsyslog-8.24.0-rhbz1459896-queues-defaults-doc.patch
+Patch25: rsyslog-8.24.0-rhbz1497985-journal-reloaded-message.patch
+Patch26: rsyslog-8.24.0-rhbz1462160-set.statement-crash.patch
+Patch27: rsyslog-8.24.0-rhbz1488186-fixed-nullptr-check.patch
+Patch28: rsyslog-8.24.0-rhbz1505103-omrelp-rebindinterval.patch
+
 %package crypto
 Summary: Encryption support
 Group: System Environment/Daemons
@@ -87,6 +96,8 @@ BuildRequires: libgcrypt-devel
 %package doc
 Summary: HTML Documentation for rsyslog
 Group: Documentation
+#no reason to have arched documentation
+BuildArch: noarch
 
 %package elasticsearch
 Summary: ElasticSearch output module for rsyslog
@@ -279,7 +290,14 @@ of source ports.
 %prep
 # set up rsyslog-doc sources
 %setup -q -a 1 -T -c
+%patch4 -p1 
 %patch10 -p1
+%patch24 -p1
+#regenerate the docs
+mv build/searchindex.js searchindex_backup.js
+sphinx-build -b html source build
+#clean up
+mv searchindex_backup.js build/searchindex.js
 rm -r LICENSE README.md build.sh source build/objects.inv
 mv build doc
 
@@ -288,9 +306,9 @@ mv build doc
 
 %patch0 -p1 -b .service
 %patch1 -p1 -b .msg_merge
-%patch2 -p1 -b .default_tag
+#%patch2 is obsoleted by patch25
 %patch3 -p1 -b .wildcards
-%patch4 -p1 -b .doc-polling
+#%patch4 is applied right after doc setup 
 
 %patch5 -p1 -b .flushontxend
 %patch6 -p1 -b .tls-config
@@ -298,7 +316,7 @@ mv build doc
 
 %patch8 -p1 -b .missg-cmd-line-switches
 %patch9 -p1 -b .ste-file
-#%%patch10 is applied right after doc setup 
+#%patch10 is applied right after doc setup 
 %patch11 -p1 -b .systemd-time
 %patch12 -p1 -b .imudp-deprecated-parameter
 %patch13 -p1 -b .ratelimit-add-source
@@ -312,6 +330,13 @@ mv build doc
 %patch20 -p1 -b .journal-switch
 %patch21 -p1 -b .pmrfc3164sd
 %patch22 -p1 -b .getaddrinfo
+
+%patch23 -p1 -b .sd-service-network
+#%%patch24 is applied right after doc setup
+%patch25 -p1 -b .journal-reloaded
+%patch26 -p1 -b .set-statement-crash
+%patch27 -p1 -b .nullptr-check
+%patch28 -p1 -b .rebindinterval
 
 autoreconf 
 
@@ -562,8 +587,41 @@ done
 %{_libdir}/rsyslog/omudpspoof.so
 
 %changelog
+* Thu Nov 09 2017 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-16
+RHEL 7.5 ERRATUM
+- edited the patch to conform to latest upstream doc
+  resolves: rhbz#1459896 (failedQA)
+- disabled 32-bit builds on all arches as they are not shipped
+  anymore in RHEL7
+
+* Tue Oct 31 2017 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-15
+RHEL 7.5 ERRATUM
+- made rsyslog-doc noarch and fixed search on doc regeneration
+  resolves: rhbz#1507028
+
+* Tue Oct 31 2017 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-14
+RHEL 7.5 ERRATUM
+- renamed patch for undocumented recover_qi script to correct bz number
+  resolves: rhbz#1507028
+- added patch ensuring relp conneciton is active before closing it
+  resolves: rhbz#1505103
+
+* Mon Oct 09 2017 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-13
+RHEL 7.5 ERRATUM
+- added patch to properly resolve FQDN
+  resolves: rhbz#1401456
+- added documentation patch correcting qeues default values
+  resolves: rhbz#1459896
+- added patch adjusting log level of journal reloaded msg
+  resolves: rhbz#1497985 
+- added patch to prevent crash with invalid set statement
+  this also obsoletes patch2 (for 1188503) 
+  resolves: rhbz#1462160
+- added patch with nullptr check to prevent ABRT
+  resolves: rhbz#1488186
+
 * Wed May 10 2017 Radovan Sroka <rsroka@redhat.com> - 8.24.0-12
-- added BuildRequires for systemd >= 219-39 depents on rhbz#1419228
+- added BuildRequires for systemd >= 219-39 depends on rhbz#1419228
 
 * Tue May 09 2017 Radovan Sroka <rsroka@redhat.com> - 8.24.0-11
 RHEL 7.4 ERRATUM
