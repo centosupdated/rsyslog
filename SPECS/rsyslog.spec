@@ -14,7 +14,7 @@
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
 Version: 8.24.0
-Release: 16%{?dist}
+Release: 16%{?dist}.4
 License: (GPLv3+ and ASL 2.0)
 Group: System Environment/Daemons
 ExcludeArch: i686 ppc s390
@@ -86,6 +86,8 @@ Patch25: rsyslog-8.24.0-rhbz1497985-journal-reloaded-message.patch
 Patch26: rsyslog-8.24.0-rhbz1462160-set.statement-crash.patch
 Patch27: rsyslog-8.24.0-rhbz1488186-fixed-nullptr-check.patch
 Patch28: rsyslog-8.24.0-rhbz1505103-omrelp-rebindinterval.patch
+
+Patch29: rsyslog-8.24.0-rhbz1545582-imjournal-duplicates.patch
 
 %package crypto
 Summary: Encryption support
@@ -338,6 +340,8 @@ mv build doc
 %patch27 -p1 -b .nullptr-check
 %patch28 -p1 -b .rebindinterval
 
+%patch29 -p1 -b .imjournal-duplicates
+
 autoreconf 
 
 %build
@@ -587,6 +591,11 @@ done
 %{_libdir}/rsyslog/omudpspoof.so
 
 %changelog
+* Mon Apr 16 2018 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-16.5
+RHEL 7.5.z ERRATUM
+- fixed imjournal duplicating msgs under some conditions
+  resolves: rhbz#1545582
+
 * Thu Nov 09 2017 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-16
 RHEL 7.5 ERRATUM
 - edited the patch to conform to latest upstream doc
