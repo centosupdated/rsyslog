@@ -1,0 +1,28 @@
+From f53977817f352ef1c67178687cbfcee849f667fc Mon Sep 17 00:00:00 2001
+From: Andre Lorbach <alorbach@adiscon.com>
+Date: Tue, 9 Oct 2018 14:31:52 +0200
+Subject: [PATCH] imrelp: Fixed issue with oldstyle configuration caused by
+ commit:
+
+https://github.com/rsyslog/rsyslog/commit/32b71daa8aadb8f16fe0ca2945e54d593f47a824
+
+Fixed by setting bEnableLstn in addInstance().
+
+Closes https://github.com/rsyslog/rsyslog/issues/3106
+---
+ plugins/imrelp/imrelp.c        |  2 ++
+ 1 files changed, 2 insertions(+)
+
+diff --git a/plugins/imrelp/imrelp.c b/plugins/imrelp/imrelp.c
+index c2134e5165..076dd64900 100644
+--- a/plugins/imrelp/imrelp.c
++++ b/plugins/imrelp/imrelp.c
+@@ -346,6 +346,8 @@ static rsRetVal addInstance(void __attribute__((unused)) *pVal, uchar *pNewVal)
+ 		CHKmalloc(inst->pszBindRuleset = ustrdup(cs.pszBindRuleset));
+ 	}
+ 	inst->pBindRuleset = NULL;
++
++	inst->bEnableLstn = -1; /* all ok, ready to start up */
+ finalize_it:
+ 	free(pNewVal);
+ 	RETiRet;
