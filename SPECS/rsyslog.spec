@@ -14,7 +14,7 @@
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
 Version: 8.24.0
-Release: 41%{?dist}.2
+Release: 41%{?dist}.4
 License: (GPLv3+ and ASL 2.0)
 Group: System Environment/Daemons
 URL: http://www.rsyslog.com/
@@ -116,6 +116,7 @@ Patch53: rsyslog-8.24.0-rhbz1656860-imfile-buffer-overflow.patch
 Patch54: rsyslog-8.24.0-rhbz1725067-imjournal-memleak.patch
 
 Patch55: rsyslog-8.24.0-rhbz1746497-ratelimiter-segfault.patch
+Patch56: rsyslog-8.24.0-rhbz1805675-file-id.patch
 
 %package crypto
 Summary: Encryption support
@@ -422,6 +423,7 @@ mv build doc
 %patch54 -p1 -b .imjournal-memleak
 
 %patch55 -p1 -b .ratelimit-crash
+%patch56 -p1 -b .file_id-fix
 
 autoreconf 
 
@@ -681,6 +683,17 @@ done
 %{_libdir}/rsyslog/mmkubernetes.so
 
 %changelog
+* Tue Mar 03 2020 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-41.4
+RHEL 7.7.z ERRATUM
+- edited patch fixing hashed file_ids for imfile statefiles
+  resolves: rhbz#1805675
+
+* Fri Feb 21 2020 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-41.3
+RHEL 7.7.z ERRATUM
+- added patch fixing hash file_id feature to properly monitor files
+  after rotation
+  resolves: rhbz#1805675
+
 * Mon Sep 23 2019 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-41.2
 RHEL 7.7.z ERRATUM
 - edited imjournal memleaks patch to fix introduced regression
