@@ -14,7 +14,7 @@
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
 Version: 8.24.0
-Release: 41%{?dist}.4
+Release: 52%{?dist}
 License: (GPLv3+ and ASL 2.0)
 Group: System Environment/Daemons
 URL: http://www.rsyslog.com/
@@ -115,8 +115,18 @@ Patch52: rsyslog-8.24.0-doc-rhbz1625935-mmkubernetes-CRI-O.patch
 Patch53: rsyslog-8.24.0-rhbz1656860-imfile-buffer-overflow.patch
 Patch54: rsyslog-8.24.0-rhbz1725067-imjournal-memleak.patch
 
-Patch55: rsyslog-8.24.0-rhbz1746497-ratelimiter-segfault.patch
-Patch56: rsyslog-8.24.0-rhbz1805675-file-id.patch
+Patch55: rsyslog-8.24.0-doc-rhbz1696686-imjournal-fsync.patch
+Patch56: rsyslog-8.24.0-rhbz1696686-imjournal-fsync.patch
+Patch57: rsyslog-8.24.0-rhbz1684236-omelastic-sigsegv.patch
+Patch58: rsyslog-8.24.0-doc-rhbz1309698-imudp-case-sensitive-option.patch
+Patch59: rsyslog-8.24.0-rhbz1309698-imudp-case-sensitive-option.patch
+Patch60: rsyslog-8.24.0-rhbz1627799-cert-chains.patch
+Patch61: rsyslog-8.24.0-rhbz1744682-ratelimiter-segfault.patch
+Patch62: rsyslog-8.24.0-rhbz1549706-corrupt-property-crash.patch
+Patch63: rsyslog-8.24.0-rhbz1768320-pmaixfw-CVE.patch
+Patch64: rsyslog-8.24.0-rhbz1768323-pmcisco-CVE.patch
+Patch65: rsyslog-8.24.0-rhbz1763746-file-id.patch
+Patch66: rsyslog-8.24.0-rhbz1600171-omelastic-ES6.patch
 
 %package crypto
 Summary: Encryption support
@@ -348,6 +358,8 @@ container metadata.
 %patch40 -p1
 %patch41 -p1
 %patch52 -p1
+%patch55 -p1
+%patch58 -p1
 #regenerate the docs
 mv build/searchindex.js searchindex_backup.js
 sphinx-build -b html source build
@@ -422,8 +434,18 @@ mv build doc
 %patch53 -p1 -b .imfile-buffer-overflow
 %patch54 -p1 -b .imjournal-memleak
 
-%patch55 -p1 -b .ratelimit-crash
-%patch56 -p1 -b .file_id-fix
+#%patch55 is applied right after doc setup
+%patch56 -p1 -b .imjournal-fsync
+%patch57 -p1 -b .elastic-sigsegv
+#%patch58 is applied right after doc setup
+%patch59 -p1 -b .udp-case-sensitive
+%patch60 -p1 -b .cert-chains
+%patch61 -p1 -b .ratelimit-crash
+%patch62 -p1 -b .corrupt-property
+%patch63 -p1 -b .pmAIX-CVE
+%patch64 -p1 -b .pmCisco-CVE
+%patch65 -p1 -b .file-id
+%patch66 -p1 -b .omelastic-ES6
 
 autoreconf 
 
@@ -683,28 +705,62 @@ done
 %{_libdir}/rsyslog/mmkubernetes.so
 
 %changelog
-* Tue Mar 03 2020 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-41.4
-RHEL 7.7.z ERRATUM
-- edited patch fixing hashed file_ids for imfile statefiles
-  resolves: rhbz#1805675
+* Wed Nov 27 2019 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-52
+RHEL 7.8 ERRATUM
+- edited patch file ID for imfile to not log useless errors
+  also improved file-id behavior to adress newly found problems
+  resolves: rhbz#1763746
 
-* Fri Feb 21 2020 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-41.3
-RHEL 7.7.z ERRATUM
-- added patch fixing hash file_id feature to properly monitor files
-  after rotation
-  resolves: rhbz#1805675
+* Thu Nov 07 2019 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-49
+RHEL 7.8 ERRATUM
+- fixed fsync patch to actually revognize the new option
+  resolves: rhbz#1696686 (failedQA)
 
-* Mon Sep 23 2019 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-41.2
-RHEL 7.7.z ERRATUM
-- edited imjournal memleaks patch to fix introduced regression
-  resolves: rhbz#1752424
+* Wed Nov 06 2019 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-48
+RHEL 7.8 ERRATUM
+- added patch resolving crash on wrong MsgProperty
+  resolves: rhbz#1549706
+- added patch resolving CVE in pmaixforward module
+  resolves: rhbz#1768320
+- added patch resolving CVE in pmcisconames module
+  resolves: rhbz#1768323
+- added patch implementing file ID for imfile
+  resolves: rhbz#1763746
+- added patch fixing omelasticsearch with ES 6.X
+  resolves: rhbz#1600171
 
-* Mon Sep 02 2019 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-41.1
-RHEL 7.7.z ERRATUM
-- added patch resolving possible segfault in core-ratelimiter
-  resolves: rhbz#1746497
+* Thu Sep 05 2019 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-47
+RHEL 7.8 ERRATUM
+- edited imfile truncation detection patch with reression fix
+  resolves: rhbz#1744856
 
-* Tue Jul 23 2019 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-41
+* Wed Aug 28 2019 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-46
+RHEL 7.8 ERRATUM
+- Support Intermediate Certificate Chains in rsyslog
+  resolves: rhbz#1627799
+- fixed WorAroundJournalBug patch to not cause leaks
+  resolves: rhbz#1744617
+- added patch fixing possible segfault in rate-limiter
+  resolves: rhbz#1744682
+
+* Mon Aug 12 2019 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-45
+RHEL 7.8 ERRATUM
+- fixed fsync patch according to covscan results
+  resolves: rhbz#1696686
+
+* Fri Aug 09 2019 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-44
+RHEL 7.8 ERRATUM
+- added patch and doc-patch for new caseSensitive imUDP/TCP option
+  resolves: rhbz#1309698
+
+* Fri Aug 02 2019 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-41
+RHEL 7.8 ERRATUM
+- added patch and doc-patch with new "fsync" imjournal option
+  resolves: rhbz#1696686
+- added patch resolving omelasticsearch crash on "nothing" reply
+  resolves: rhbz#1684236
+
+* Mon Jul 01 2019 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-39
 RHEL 7.7.z ERRATUM
 - added patch resolving memory leaks in imjournal
   resolves: rhbz#1725067

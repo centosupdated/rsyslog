@@ -142,7 +142,7 @@ index 2d494c612..5b52591ef 100644
 +checkTruncation(strm_t *const pThis)
 +{
 +	DEFiRet;
-+	int ret;
++	off64_t ret;
 +	off64_t backseek;
 +	assert(pThis->bReopenOnTruncate);
 +
