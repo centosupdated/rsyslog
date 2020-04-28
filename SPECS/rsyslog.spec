@@ -5,8 +5,8 @@
 
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
-Version: 8.37.0
-Release: 13%{?dist}
+Version: 8.1911.0
+Release: 3%{?dist}
 License: (GPLv3+ and ASL 2.0)
 Group: System Environment/Daemons
 ExcludeArch: i686
@@ -44,19 +44,12 @@ Provides: syslog
 Obsoletes: sysklogd < 1.5-11
 
 # tweak the upstream service file to honour configuration from /etc/sysconfig/rsyslog
-Patch0: rsyslog-8.32.0-service.patch
+Patch0: rsyslog-8.1911.0-service.patch
 # imjournal: adds "journal" when tag/process name is missing
-Patch1: rsyslog-8.37.0-rhbz1659898-imjournal-default-tag.patch
-Patch2: rsyslog-8.37.0-rhbz1614179-imfile-symlink-support.patch
-Patch3: rsyslog-8.37.0-rhbz1622768-kubernetes-404-handling.patch
-Patch4: rsyslog-8.37.0-rhbz1627941-imfile-support-for-endmsg.regex.patch
-Patch5: rsyslog-8.37.0-rhbz1674471-imfile-log-rotation.patch
-Patch6: rsyslog-8.37.0-rhbz1677037-short-offMsg-overrun-crash.patch
-Patch7: rsyslog-8.37.0-rhbz1614181-imtcp-imudp-preservecase-option.patch
-Patch8: rsyslog-8.37.0-rhbz1716867-imjournal-memleak.patch
-Patch9: rsyslog-8.37.0-rhbz1722165-imjournal-flooding-errors.patch
-Patch10: rsyslog-8.37.0-rhbz1724218-imrelp-old-syntax.patch
-Patch11: rsyslog-8.37.0-rhbz1733244-TLS-CC-compatibility.patch
+Patch1: rsyslog-8.1911.0-rhbz1659898-imjournal-default-tag.patch
+Patch2: rsyslog-8.1911.0-rhbz1763757-imfile-statefiles.patch
+Patch3: rsyslog-8.1911.0-rhbz1782353-deny-expired-by-default.patch
+Patch4: rsyslog-8.1911.0-rhbz1659383-config-enabled-error.patch
 
 %package crypto
 Summary: Encryption support
@@ -164,8 +157,8 @@ Elasticsearch.
 
 %description gnutls
 The rsyslog-gnutls package contains the rsyslog plugins that provide the
-ability to receive syslog messages via upcoming syslog-transport-tls
-IETF standard protocol.
+ability to send and receive syslog messages via TCP or RELP using TLS
+encryption. For details refer to rsyslog doc on imtcp and omfwd modules.
 
 %description gssapi
 The rsyslog-gssapi package contains the rsyslog plugins which support GSSAPI
@@ -230,16 +223,9 @@ mv build doc
 
 %patch0 -p1 -b .service
 %patch1 -p1 -b .default-tag
-%patch2 -p1 -b .imfile-symlink
-%patch3 -p1 -b .mmkubernetes-404
-%patch4 -p1 -b .endmsg-regex
-%patch5 -p1 -b .rotation-detection
-%patch6 -p1 -b .short-offmsg-crash
-%patch7 -p1 -b .preservecase-option
-%patch8 -p1 -b .imjournal-memleak
-%patch9 -p1 -b .imjournal-err-flood
-%patch10 -p1 -b .imrelp-old-syntax
-%patch11 -p1 -b .tls-CC
+%patch2 -p1 -b .imfile-statefiles
+%patch3 -p1 -b .deny-expired-certs
+%patch4 -p1 -b .config-enabled-on
 
 %build
 %ifarch sparc64
@@ -276,6 +262,7 @@ autoreconf -if
 	--enable-mmsnmptrapd \
 	--enable-mmutf8fix \
 	--enable-mysql \
+	--enable-omhttp \
 	--enable-omjournal \
 	--enable-omkafka \
 	--enable-omprog \
@@ -367,7 +354,6 @@ done
 %{_libdir}/rsyslog/lmnetstrms.so
 %{_libdir}/rsyslog/lmnsd_ptcp.so
 %{_libdir}/rsyslog/lmregexp.so
-%{_libdir}/rsyslog/lmstrmsrv.so
 %{_libdir}/rsyslog/lmtcpclt.so
 %{_libdir}/rsyslog/lmtcpsrv.so
 %{_libdir}/rsyslog/lmzlibw.so
@@ -375,6 +361,7 @@ done
 %{_libdir}/rsyslog/mmcount.so
 %{_libdir}/rsyslog/mmexternal.so
 %{_libdir}/rsyslog/mmutf8fix.so
+%{_libdir}/rsyslog/omhttp.so
 %{_libdir}/rsyslog/omjournal.so
 %{_libdir}/rsyslog/ommail.so
 %{_libdir}/rsyslog/omprog.so
@@ -443,6 +430,38 @@ done
 
 
 %changelog
+* Wed Dec 11 2019 Jiri Vymazal <jvymazal@redhat.com> - 8.1911.0-3
+  RHEL 8.2.0 ERRATUM
+- added patch reverting rejecting expired certs by default
+  resolves: rhbz#1782353
+- added patch silencing false errors on config.enabled statement
+  resolves: rhbz#1659383
+
+* Tue Dec 03 2019 Jiri Vymazal <jvymazal@redhat.com> - 8.1911.0-2
+  RHEL 8.2.0 ERRATUM
+- cleaned old patches, fixed patch names
+  resolves: rhbz#1740683
+
+* Mon Dec 02 2019 Jiri Vymazal <jvymazal@redhat.com> - 8.1911.0-1
+  RHEL 8.2.0 ERRATUM
+- rebased to 8.1911.0 upstream version, removed, previously
+  upstreamed patches
+  resolves: rhbz#1740683
+  resolves: rhbz#1659383
+  resolves: rhbz#1746876
+  resolves: rhbz#1676559
+  resolves: rhbz#1692072
+  resolves: rhbz#1692073
+  resolves: rhbz#1692074
+  resolves: rhbz#1699242
+  resolves: rhbz#1738213
+  resolves: rhbz#1744691
+  resolves: rhbz#1755218
+  resolves: rhbz#1768321
+  resolves: rhbz#1768324
+- added patch fixing imfile stefiles naming
+  resolves: rhbz#1763757
+
 * Fri Aug 30 2019 Jiri Vymazal <jvymazal@redhat.com> - 8.37.0-13
   RHEL 8.1.0 ERRATUM
 - added patch enabling stricter TLS certs checking conforming to 
