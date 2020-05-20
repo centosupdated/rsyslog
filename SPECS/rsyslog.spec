@@ -14,7 +14,7 @@
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
 Version: 8.24.0
-Release: 47%{?dist}
+Release: 53%{?dist}
 License: (GPLv3+ and ASL 2.0)
 Group: System Environment/Daemons
 URL: http://www.rsyslog.com/
@@ -122,6 +122,14 @@ Patch58: rsyslog-8.24.0-doc-rhbz1309698-imudp-case-sensitive-option.patch
 Patch59: rsyslog-8.24.0-rhbz1309698-imudp-case-sensitive-option.patch
 Patch60: rsyslog-8.24.0-rhbz1627799-cert-chains.patch
 Patch61: rsyslog-8.24.0-rhbz1744682-ratelimiter-segfault.patch
+Patch62: rsyslog-8.24.0-rhbz1549706-corrupt-property-crash.patch
+Patch63: rsyslog-8.24.0-rhbz1768320-pmaixfw-CVE.patch
+Patch64: rsyslog-8.24.0-rhbz1768323-pmcisco-CVE.patch
+Patch65: rsyslog-8.24.0-rhbz1763746-file-id.patch
+Patch66: rsyslog-8.24.0-rhbz1600171-omelastic-ES6.patch
+
+Patch67: rsyslog-8.24.0-rhbz1806493-imfile-file_id.patch
+Patch68: rsyslog-8.24.0-rhbz1778841-serialize-crash-race.patch
 
 %package crypto
 Summary: Encryption support
@@ -436,6 +444,14 @@ mv build doc
 %patch59 -p1 -b .udp-case-sensitive
 %patch60 -p1 -b .cert-chains
 %patch61 -p1 -b .ratelimit-crash
+%patch62 -p1 -b .corrupt-property
+%patch63 -p1 -b .pmAIX-CVE
+%patch64 -p1 -b .pmCisco-CVE
+%patch65 -p1 -b .file-id
+%patch66 -p1 -b .omelastic-ES6
+
+%patch67 -p1 -b .file-id_2
+%patch68 -p1 -b .serialize_race
 
 autoreconf 
 
@@ -695,6 +711,37 @@ done
 %{_libdir}/rsyslog/mmkubernetes.so
 
 %changelog
+* Thu Mar 26 2020 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-53
+RHEL 7.9 ERRATUM
+- one more fix for file ID patch to extend to offline behavior
+  resolves: rhbz#1806493
+- added patch resoving race in serialization resulting in crash
+  resolves: rhbz#1778841
+
+* Wed Nov 27 2019 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-52
+RHEL 7.8 ERRATUM
+- edited patch file ID for imfile to not log useless errors
+  also improved file-id behavior to adress newly found problems
+  resolves: rhbz#1763746
+
+* Thu Nov 07 2019 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-49
+RHEL 7.8 ERRATUM
+- fixed fsync patch to actually revognize the new option
+  resolves: rhbz#1696686 (failedQA)
+
+* Wed Nov 06 2019 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-48
+RHEL 7.8 ERRATUM
+- added patch resolving crash on wrong MsgProperty
+  resolves: rhbz#1549706
+- added patch resolving CVE in pmaixforward module
+  resolves: rhbz#1768320
+- added patch resolving CVE in pmcisconames module
+  resolves: rhbz#1768323
+- added patch implementing file ID for imfile
+  resolves: rhbz#1763746
+- added patch fixing omelasticsearch with ES 6.X
+  resolves: rhbz#1600171
+
 * Thu Sep 05 2019 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-47
 RHEL 7.8 ERRATUM
 - edited imfile truncation detection patch with reression fix

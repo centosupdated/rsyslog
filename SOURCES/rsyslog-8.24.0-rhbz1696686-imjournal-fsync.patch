@@ -7,8 +7,8 @@ The new option makes possible to force physical write of stateFile
 to persistent storage, ensuring we do not lose/duplicate messages
 in case of hard crash or power loss.
 ---
- plugins/imjournal/imjournal.c | 38 +++++++++++++++----
- 1 file changed, 30 insertions(+), 8 deletitions(-)
+ plugins/imjournal/imjournal.c | 41 +++++++++++++++----
+ 1 file changed, 32 insertions(+), 9 deletitions(-)
 
 diff --git a/plugins/imjournal/imjournal.c b/plugins/imjournal/imjournal.c
 index 5739bf408c..6c8829243a 100644
@@ -30,6 +30,16 @@ index 5739bf408c..6c8829243a 100644
  } cs;
  
  static rsRetVal facilityHdlr(uchar **pp, void *pVal);
+@@ -99,7 +99,8 @@ static struct cnfparamdescr modpdescr[] = {
+ 	{ "defaultfacility", eCmdHdlrString, 0 },
+ 	{ "usepidfromsystem", eCmdHdlrBinary, 0 },
+ 	{ "defaulttag", eCmdHdlrGetWord, 0 },
+-	{ "workaroundjournalbug", eCmdHdlrBinary, 0 }
++	{ "workaroundjournalbug", eCmdHdlrBinary, 0 },
++	{ "fsync", eCmdHdlrBinary, 0 }
+ };
+ static struct cnfparamblk modpblk =
+ 	{ CNFPARAMBLK_VERSION,
 @@ -437,7 +437,7 @@ persistJournalState(int trySave)
  persistJournalState(int trySave)
  {
