@@ -14,7 +14,7 @@
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
 Version: 8.24.0
-Release: 52%{?dist}
+Release: 52%{?dist}.2
 License: (GPLv3+ and ASL 2.0)
 Group: System Environment/Daemons
 URL: http://www.rsyslog.com/
@@ -705,6 +705,11 @@ done
 %{_libdir}/rsyslog/mmkubernetes.so
 
 %changelog
+* Mon May 18 2020 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-52.2
+RHEL 7.8.z ERRATUM
+- edited cert chains patch to not cause memory leaks
+  resolves: rhbz#1836172
+
 * Wed Nov 27 2019 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-52
 RHEL 7.8 ERRATUM
 - edited patch file ID for imfile to not log useless errors
