@@ -14,7 +14,7 @@
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
 Version: 8.24.0
-Release: 52%{?dist}.2
+Release: 55%{?dist}
 License: (GPLv3+ and ASL 2.0)
 Group: System Environment/Daemons
 URL: http://www.rsyslog.com/
@@ -127,6 +127,9 @@ Patch63: rsyslog-8.24.0-rhbz1768320-pmaixfw-CVE.patch
 Patch64: rsyslog-8.24.0-rhbz1768323-pmcisco-CVE.patch
 Patch65: rsyslog-8.24.0-rhbz1763746-file-id.patch
 Patch66: rsyslog-8.24.0-rhbz1600171-omelastic-ES6.patch
+
+Patch67: rsyslog-8.24.0-rhbz1806493-imfile-file_id.patch
+Patch68: rsyslog-8.24.0-rhbz1778841-serialize-crash-race.patch
 
 %package crypto
 Summary: Encryption support
@@ -447,6 +450,9 @@ mv build doc
 %patch65 -p1 -b .file-id
 %patch66 -p1 -b .omelastic-ES6
 
+%patch67 -p1 -b .file-id_2
+%patch68 -p1 -b .serialize_race
+
 autoreconf 
 
 %build
@@ -705,10 +711,22 @@ done
 %{_libdir}/rsyslog/mmkubernetes.so
 
 %changelog
-* Mon May 18 2020 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-52.2
-RHEL 7.8.z ERRATUM
+* Tue Jun 09 2020 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-55
+RHEL 7.9 ERRATUM
+- edited imfile file-id patch to not segfault on selinux block
+  resolves: rhbz#1843992
+
+* Wed May 13 2020 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-54
+RHEL 7.9 ERRATUM
 - edited cert chains patch to not cause memory leaks
-  resolves: rhbz#1836172
+  resolves: rhbz#1832087
+
+* Thu Mar 26 2020 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-53
+RHEL 7.9 ERRATUM
+- one more fix for file ID patch to extend to offline behavior
+  resolves: rhbz#1806493
+- added patch resoving race in serialization resulting in crash
+  resolves: rhbz#1778841
 
 * Wed Nov 27 2019 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-52
 RHEL 7.8 ERRATUM
