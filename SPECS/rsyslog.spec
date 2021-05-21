@@ -6,7 +6,7 @@
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
 Version: 8.1911.0
-Release: 7%{?dist}
+Release: 7%{?dist}.2
 License: (GPLv3+ and ASL 2.0)
 Group: System Environment/Daemons
 ExcludeArch: i686
@@ -54,6 +54,7 @@ Patch4: rsyslog-8.1911.0-rhbz1659383-config-enabled-error.patch
 Patch5: rsyslog-8.1911.0-rhbz1789675-serialize-crash-race.patch
 Patch6: rsyslog-8.1911.0-rhbz1793569-imfile-file_id.patch
 Patch7: rsyslog-8.1911.0-rhbz1843994-imfile-selinux-symlink-crash.patch
+Patch8: rsyslog-8.1911.0-rhbz1944756-large-group.patch
 
 %package crypto
 Summary: Encryption support
@@ -263,6 +264,7 @@ mv build doc
 %patch5 -p1 -b .serialize-json
 %patch6 -p1 -b .imfile-id
 %patch7 -p1 -b .imfile-selinux-symlink
+%patch8 -p1 -b .large-groups
 
 %build
 %ifarch sparc64
@@ -499,6 +501,10 @@ done
 %{_libdir}/rsyslog/omudpspoof.so
 
 %changelog
+* Tue Apr 06 2021 Attila Lakatos <alakatos@redhat.com> - 8.1911.0-7.2
+- added patch resolving theoretically "too large" groups
+  resolves:rhbz#1944756
+
 * Wed Nov 18 2020 Attila Lakatos <alakatos@redhat.com> - 8.1911.0-7
 - add back rsyslog-udpspoof package
   resolves: rhbz#1869874
