@@ -14,7 +14,7 @@
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
 Version: 8.24.0
-Release: 57%{?dist}
+Release: 57%{?dist}.1
 License: (GPLv3+ and ASL 2.0)
 Group: System Environment/Daemons
 URL: http://www.rsyslog.com/
@@ -131,6 +131,8 @@ Patch66: rsyslog-8.24.0-rhbz1600171-omelastic-ES6.patch
 Patch67: rsyslog-8.24.0-rhbz1806493-imfile-file_id.patch
 Patch68: rsyslog-8.24.0-rhbz1778841-serialize-crash-race.patch
 Patch69: rsyslog-8.24.0-rhbz1858297-buffer-overflow.patch
+
+Patch70: rsyslog-8.24.0-rhbz1944717-large-group.patch
 
 %package crypto
 Summary: Encryption support
@@ -455,6 +457,8 @@ mv build doc
 %patch68 -p1 -b .serialize_race
 %patch69 -p1 -b .overflow_sel_poll
 
+%patch70 -p1 -b .large-group-fail
+
 autoreconf 
 
 %build
@@ -713,6 +717,11 @@ done
 %{_libdir}/rsyslog/mmkubernetes.so
 
 %changelog
+* Wed Mar 31 2021 Attila Lakatos <alakatos@redhat.com> - 8.24.0-57.1
+RHEL 7.9.Z ERRATUM
+- added patch resolving theoretically "too large" groups
+  resolves:rhbz#1944717
+
 * Mon Aug 17 2020 Jiri Vymazal <jvymazal@redhat.com> - 8.24.0-57
 RHEL 7.9 ERRATUM
 - added patch resolving buffer overflows in select() function
