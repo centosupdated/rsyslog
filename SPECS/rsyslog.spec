@@ -5,7 +5,7 @@
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
 Version: 8.2102.0
-Release: 9%{?dist}
+Release: 10%{?dist}
 License: (GPLv3+ and ASL 2.0)
 URL: http://www.rsyslog.com/
 Source0: http://www.rsyslog.com/files/download/rsyslog/%{name}-%{version}.tar.gz
@@ -44,12 +44,17 @@ BuildRequires: python3-docutils
 BuildRequires: systemd-devel >= 204-8
 BuildRequires: zlib-devel
 
-Requires: logrotate >= 3.5.2
+Recommends: %{name}-logrotate = %version-%release
 Requires: bash >= 2.0
 %{?systemd_ordering}
 
 Provides: syslog
 Obsoletes: sysklogd < 1.5-11
+
+%package logrotate
+Summary: Log rotation for rsyslog
+Requires: %name = %version-%release
+Requires: logrotate >= 3.5.2
 
 %package crypto
 Summary: Encryption support
@@ -152,6 +157,9 @@ and fine grain output format control. It is compatible with stock sysklogd
 and can be used as a drop-in replacement. Rsyslog is simple to set up, with
 advanced features suitable for enterprise-class, encryption-protected syslog
 relay chains.
+
+%description logrotate
+This subpackage contains the default logrotate configuration for rsyslog.
 
 %description crypto
 This package contains a module providing log file encryption and a
@@ -400,7 +408,6 @@ done
 %{_unitdir}/rsyslog.service
 %config(noreplace) %{_sysconfdir}/rsyslog.conf
 %config(noreplace) %{_sysconfdir}/sysconfig/rsyslog
-%config(noreplace) %{_sysconfdir}/logrotate.d/rsyslog
 # plugins
 %{_libdir}/rsyslog/fmhash.so
 %{_libdir}/rsyslog/fmhttp.so
@@ -435,6 +442,9 @@ done
 %{_libdir}/rsyslog/pmcisconames.so
 %{_libdir}/rsyslog/pmlastmsg.so
 %{_libdir}/rsyslog/pmsnare.so
+
+%files logrotate
+%config(noreplace) %{_sysconfdir}/logrotate.d/rsyslog
 
 %files crypto
 %{_bindir}/rscryutil
@@ -502,6 +512,10 @@ done
 
 
 %changelog
+* Tue Oct 26 2021 Davide Cavalca <dcavalca@centosproject.org> - 8.2102.0-10
+- Split out logrotate config and dependency into a subpackage
+  resolves: rhbz#1992155
+
 * Fri Aug 27 2021 Attila Lakatos <alakatos@redhat.com> - 8.2102.0-9
 - Add required flags for branch protection
 - Add missing tests folder
