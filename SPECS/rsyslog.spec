@@ -6,7 +6,7 @@
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
 Version: 8.2102.0
-Release: 8%{?dist}
+Release: 9%{?dist}
 License: (GPLv3+ and ASL 2.0)
 Group: System Environment/Daemons
 ExcludeArch: i686
@@ -56,6 +56,8 @@ Patch4: rsyslog-8.2102.0-rhbz1984616-imuxsock-ratelimit.patch
 Patch5: rsyslog-8.2102.0-rhbz1984489-remove-abort-on-id-resolution-fail.patch
 Patch6: rsyslog-8.2102.0-rhbz1832368-prioritize-SAN.patch
 Patch7: rsyslog-8.2102.0-rhbz1962318-errfile-maxsize.patch
+Patch8: rsyslog-8.2102.0-rhbz1909639-statefiles-fix.patch
+Patch9: rsyslog-8.2102.0-rhbz1909639-statefiles-doc.patch
 
 %package crypto
 Summary: Encryption support
@@ -288,6 +290,8 @@ mv build doc
 %patch5 -p1 -b .abort-on-id-resolution-fail
 %patch6 -p1 -b .prioritizeSAN
 %patch7 -p1 -b .errfile-maxsize
+%patch8 -p1 -b .state-file-leaking
+%patch9 -p1 -b .state-file-leaking-doc
 
 %build
 %ifarch sparc64
@@ -532,7 +536,13 @@ done
 %{_libdir}/rsyslog/omudpspoof.so
 
 %changelog
-* Fri Mar 4 2022 Sergio Arroutbi <sarroutb@redhat.com> - 8.2102.0-8
+* Mon Mar 28 2022 Attila Lakatos <alakatos@redhat.com> - 8.2102.0-9
+- Add deleteStateOnFileMove imfile module option
+  resolves: rhbz#1909639
+- Add inotify_rm_watch() inotify API call when object needs to be destroyed
+  resolves: rhbz#2052403
+
+* Fri Mar 04 2022 Sergio Arroutbi <sarroutb@redhat.com> - 8.2102.0-8
 - Include maxsize for error files
   resolves: rhbz#1962318
 
