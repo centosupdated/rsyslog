@@ -5,7 +5,7 @@
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
 Version: 8.2102.0
-Release: 101%{?dist}
+Release: 101%{?dist}.1
 License: (GPLv3+ and ASL 2.0)
 URL: http://www.rsyslog.com/
 Source0: http://www.rsyslog.com/files/download/rsyslog/%{name}-%{version}.tar.gz
@@ -26,6 +26,7 @@ Patch4: rsyslog-8.2102.0-rhbz1984616-imuxsock-ratelimit.patch
 Patch5: rsyslog-8.2102.0-rhbz1984489-remove-abort-on-id-resolution-fail.patch
 Patch6: rsyslog-8.2102.0-rhbz1938863-covscan.patch
 Patch7: rsyslog-8.2102.0-rhbz2021076-prioritize-SAN.patch
+Patch8: rsyslog-8.37.0-rhbz2081396-CVE-2022-24903.patch
 
 BuildRequires: make
 BuildRequires: gcc
@@ -264,6 +265,7 @@ mv build doc
 %patch5 -p1 -b .abort-on-id-resolution-fail
 %patch6 -p1 -b .covscan
 %patch7 -p1 -b .prioritize-SAN
+%patch8 -p1 -b .CVE-24903
 
 pushd ..
 %patch0 -p1 -b .openssl-compatibility
@@ -528,6 +530,10 @@ done
 
 
 %changelog
+* Tue May 10 2022 Attila Lakatos <alakatos@redhat.com> - 8.2102.0-101.1
+- Address CVE-2022-24903, Heap-based overflow in TCP syslog server
+  resolves: rhbz#2081402
+
 * Wed Jan 19 2022 Sergio Arroutbi <sarroutb@redhat.com> - 8.2102.0-101
 - Prioritize SAN
   resolves: rhbz#2021076
