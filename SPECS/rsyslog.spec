@@ -14,7 +14,7 @@
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
 Version: 8.24.0
-Release: 57%{?dist}.2
+Release: 57%{?dist}.3
 License: (GPLv3+ and ASL 2.0)
 Group: System Environment/Daemons
 URL: http://www.rsyslog.com/
@@ -134,6 +134,9 @@ Patch69: rsyslog-8.24.0-rhbz1858297-buffer-overflow.patch
 
 Patch70: rsyslog-8.24.0-rhbz1944717-large-group.patch
 Patch71: rsyslog-8.24.0-rhbz2062505-ompipe-hup-signal-guard.patch
+
+Patch72: rsyslog-8.24.0-rhbz2081395-imtcp-max-frame-size.patch
+Patch73: rsyslog-8.24.0-rhbz2081395-heap-overflow-CVE.patch
 
 %package crypto
 Summary: Encryption support
@@ -460,6 +463,8 @@ mv build doc
 
 %patch70 -p1 -b .large-group-fail
 %patch71 -p1 -b .ompipe-hup-signal-guard
+%patch72 -p1 -b .imtcp-max-framesize
+%patch73 -p1 -b .CVE-24903
 
 autoreconf 
 
@@ -719,6 +724,10 @@ done
 %{_libdir}/rsyslog/mmkubernetes.so
 
 %changelog
+* Wed May 11 2022 Attila Lakatos <alakatos@redhat.com> - 8.24.0-57.3
+- Address CVE-2022-24903, Heap-based overflow in TCP syslog server
+  resolves: rhbz#2081395
+
 * Fri Mar 18 2022 Attila Lakatos <alakatos@redhat.com> - 8.24.0-57.2
 RHEL 7.9.Z ERRATUM
 - guard HUP signal processing in ompipe module
