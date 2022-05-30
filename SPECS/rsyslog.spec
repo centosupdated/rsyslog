@@ -6,7 +6,7 @@
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
 Version: 8.2102.0
-Release: 9%{?dist}
+Release: 10%{?dist}
 License: (GPLv3+ and ASL 2.0)
 Group: System Environment/Daemons
 ExcludeArch: i686
@@ -48,16 +48,22 @@ Provides: syslog
 Obsoletes: sysklogd < 1.5-11
 
 # imjournal: adds "journal" when tag/process name is missing
-Patch0: rsyslog-8.1911.0-rhbz1659898-imjournal-default-tag.patch
-Patch1: rsyslog-8.2102.0-rhbz1960536-fdleak-on-fsync.patch
-Patch2: rsyslog-8.2102.0-rhbz1886400-reduce-default-timeout.patch
-Patch3: rsyslog-8.2102.0-rhbz1866877-unexpected-length.patch
-Patch4: rsyslog-8.2102.0-rhbz1984616-imuxsock-ratelimit.patch
-Patch5: rsyslog-8.2102.0-rhbz1984489-remove-abort-on-id-resolution-fail.patch
-Patch6: rsyslog-8.2102.0-rhbz1832368-prioritize-SAN.patch
-Patch7: rsyslog-8.2102.0-rhbz1962318-errfile-maxsize.patch
-Patch8: rsyslog-8.2102.0-rhbz1909639-statefiles-fix.patch
-Patch9: rsyslog-8.2102.0-rhbz1909639-statefiles-doc.patch
+Patch0:  rsyslog-8.1911.0-rhbz1659898-imjournal-default-tag.patch
+Patch1:  rsyslog-8.2102.0-rhbz1960536-fdleak-on-fsync.patch
+Patch2:  rsyslog-8.2102.0-rhbz1886400-reduce-default-timeout.patch
+Patch3:  rsyslog-8.2102.0-rhbz1866877-unexpected-length.patch
+Patch4:  rsyslog-8.2102.0-rhbz1984616-imuxsock-ratelimit.patch
+Patch5:  rsyslog-8.2102.0-rhbz1984489-remove-abort-on-id-resolution-fail.patch
+Patch6:  rsyslog-8.2102.0-rhbz1832368-prioritize-SAN.patch
+Patch7:  rsyslog-8.2102.0-rhbz1962318-errfile-maxsize.patch
+Patch8:  rsyslog-8.2102.0-rhbz1909639-statefiles-fix.patch
+Patch9:  rsyslog-8.2102.0-rhbz1909639-statefiles-doc.patch
+Patch10: rsyslog-8.2102.0-nsd_ossl-better-logs.patch
+Patch11: rsyslog-8.2102.0-imtcp-param-refactor.patch
+Patch12: rsyslog-8.2102.0-nsd_ossl-memory-leak.patch
+Patch13: rsyslog-8.2102.0-rhbz2046158-correct-custom-ciphers-behaviour.patch
+Patch14: rsyslog-8.37.0-rhbz2081396-CVE-2022-24903.patch
+Patch15: rsyslog-8.2102.0-rhbz2046158-gnutls-broken-connection.patch
 
 %package crypto
 Summary: Encryption support
@@ -282,16 +288,22 @@ mv build doc
 %setup -q -D
 %setup -q -D -T -b 5
 
-%patch0 -p1 -b .default-tag
-%patch1 -p1 -b .fd-leak-on-fsync
-%patch2 -p1 -b .timeout
-%patch3 -p1 -b .unexpected-priority-length
-%patch4 -p1 -b .imuxsock-rate-limit
-%patch5 -p1 -b .abort-on-id-resolution-fail
-%patch6 -p1 -b .prioritizeSAN
-%patch7 -p1 -b .errfile-maxsize
-%patch8 -p1 -b .state-file-leaking
-%patch9 -p1 -b .state-file-leaking-doc
+%patch0  -p1 -b .default-tag
+%patch1  -p1 -b .fd-leak-on-fsync
+%patch2  -p1 -b .timeout
+%patch3  -p1 -b .unexpected-priority-length
+%patch4  -p1 -b .imuxsock-rate-limit
+%patch5  -p1 -b .abort-on-id-resolution-fail
+%patch6  -p1 -b .prioritizeSAN
+%patch7  -p1 -b .errfile-maxsize
+%patch8  -p1 -b .state-file-leaking
+%patch9  -p1 -b .state-file-leaking-doc
+%patch10 -p1 -b .ossl-better-logs
+%patch11 -p1 -b .imtcp-refactor-params
+%patch12 -p1 -b .ossl-memory-leak
+%patch13 -p1 -b .ossl-ciphers-behaviour
+%patch14 -p1 -b .CVE-24903
+%patch15 -p1 -b .gnutls-error-handling
 
 %build
 %ifarch sparc64
@@ -536,6 +548,13 @@ done
 %{_libdir}/rsyslog/omudpspoof.so
 
 %changelog
+* Wed Apr 13 2022 Attila Lakatos <alakatos@redhat.com> - 8.2102.0-10
+- openssl: Correct gnutlsPriorityString (custom ciphers) behaviour
+- Fix error handling in gtlsRecordRecv that can cause 100 percent CPU usage
+  resolves: rhbz#2046158
+- Address CVE-2022-24903, Heap-based overflow in TCP syslog server
+  resolves: rhbz#2081401
+
 * Mon Mar 28 2022 Attila Lakatos <alakatos@redhat.com> - 8.2102.0-9
 - Add deleteStateOnFileMove imfile module option
   resolves: rhbz#1909639
