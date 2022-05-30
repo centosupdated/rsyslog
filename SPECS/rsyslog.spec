@@ -6,7 +6,7 @@
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
 Version: 8.2102.0
-Release: 7%{?dist}
+Release: 7%{?dist}.1
 License: (GPLv3+ and ASL 2.0)
 Group: System Environment/Daemons
 ExcludeArch: i686
@@ -55,6 +55,7 @@ Patch3: rsyslog-8.2102.0-rhbz1866877-unexpected-length.patch
 Patch4: rsyslog-8.2102.0-rhbz1984616-imuxsock-ratelimit.patch
 Patch5: rsyslog-8.2102.0-rhbz1984489-remove-abort-on-id-resolution-fail.patch
 Patch6: rsyslog-8.2102.0-rhbz1832368-prioritize-SAN.patch
+Patch7: rsyslog-8.37.0-rhbz2081396-CVE-2022-24903.patch
 
 %package crypto
 Summary: Encryption support
@@ -286,6 +287,7 @@ mv build doc
 %patch4 -p1 -b .imuxsock-rate-limit
 %patch5 -p1 -b .abort-on-id-resolution-fail
 %patch6 -p1 -b .prioritizeSAN
+%patch7 -p1 -b .CVE-24903
 
 %build
 %ifarch sparc64
@@ -530,6 +532,10 @@ done
 %{_libdir}/rsyslog/omudpspoof.so
 
 %changelog
+* Mon May 09 2022 Attila Lakatos <alakatos@redhat.com> - 8.2102.0-7.1
+- Address CVE-2022-24903, Heap-based overflow in TCP syslog server
+  resolves: rhbz#2081400
+
 * Mon Nov 22 2021 Attila Lakatos <alakatos@redhat.com> - 8.2102.0-7
 - Propagate prioritizeSAN when accepting new connection
   resolves: rhbz#1832368
