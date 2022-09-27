@@ -5,7 +5,7 @@
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
 Version: 8.2102.0
-Release: 101%{?dist}
+Release: 105%{?dist}
 License: (GPLv3+ and ASL 2.0)
 URL: http://www.rsyslog.com/
 Source0: http://www.rsyslog.com/files/download/rsyslog/%{name}-%{version}.tar.gz
@@ -18,14 +18,20 @@ Source5: rsyslog.service
 # separatae sub-package with it statically linked(see rhbz#1713427)
 Source6: qpid-proton-0.34.0.tar.gz
 
-Patch0: openssl3-compatibility.patch
-Patch1: rsyslog-8.1911.0-rhbz1659898-imjournal-default-tag.patch
-Patch2: rsyslog-8.2102.0-rhbz1960536-fdleak-on-fsync.patch
-Patch3: rsyslog-8.2102.0-rhbz1886400-reduce-default-timeout.patch
-Patch4: rsyslog-8.2102.0-rhbz1984616-imuxsock-ratelimit.patch
-Patch5: rsyslog-8.2102.0-rhbz1984489-remove-abort-on-id-resolution-fail.patch
-Patch6: rsyslog-8.2102.0-rhbz1938863-covscan.patch
-Patch7: rsyslog-8.2102.0-rhbz2021076-prioritize-SAN.patch
+Patch0:  rsyslog-8.2102.0-rhbz2064318-errfile-maxsize-doc.patch
+Patch1:  rsyslog-8.1911.0-rhbz1659898-imjournal-default-tag.patch
+Patch2:  rsyslog-8.2102.0-rhbz1960536-fdleak-on-fsync.patch
+Patch3:  rsyslog-8.2102.0-rhbz1886400-reduce-default-timeout.patch
+Patch4:  rsyslog-8.2102.0-rhbz1984616-imuxsock-ratelimit.patch
+Patch5:  rsyslog-8.2102.0-rhbz1984489-remove-abort-on-id-resolution-fail.patch
+Patch6:  rsyslog-8.2102.0-rhbz1938863-covscan.patch
+Patch7:  rsyslog-8.2102.0-rhbz2021076-prioritize-SAN.patch
+Patch8:  rsyslog-8.2102.0-rhbz2064318-errfile-maxsize.patch
+Patch9:  openssl3-compatibility.patch
+Patch10: rsyslog-8.2102.0-rhbz1909639-statefiles-fix.patch
+Patch11: rsyslog-8.2102.0-rhbz1909639-statefiles-doc.patch
+Patch12: rsyslog-8.2102.0-rhbz2046158-gnutls-broken-connection.patch
+Patch13: rsyslog-8.37.0-rhbz2081396-CVE-2022-24903.patch
 
 BuildRequires: make
 BuildRequires: gcc
@@ -250,6 +256,8 @@ container metadata.
 %prep
 # set up rsyslog-doc sources
 %setup -q -a 1 -T -c
+%patch0 -p1
+
 rm -r LICENSE README.md source build/objects.inv
 mv build doc
 # set up rsyslog sources
@@ -257,16 +265,21 @@ mv build doc
 # Unpack qpid-proton for rhel
 %setup -q -D -T -b 6
 
-%patch1 -p1 -b .default-tag
-%patch2 -p1 -b .fd-leak-on-fsync
-%patch3 -p1 -b .timeout
-%patch4 -p1 -b .imuxsock-rate-limit
-%patch5 -p1 -b .abort-on-id-resolution-fail
-%patch6 -p1 -b .covscan
-%patch7 -p1 -b .prioritize-SAN
+%patch1  -p1 -b .default-tag
+%patch2  -p1 -b .fd-leak-on-fsync
+%patch3  -p1 -b .timeout
+%patch4  -p1 -b .imuxsock-rate-limit
+%patch5  -p1 -b .abort-on-id-resolution-fail
+%patch6  -p1 -b .covscan
+%patch7  -p1 -b .prioritize-SAN
+%patch8  -p1 -b .errfile-maxsize
+%patch10 -p1 -b .statefile-fix
+%patch11 -p1
+%patch12 -p1 -b .gnutls-broken-connection
+%patch13 -p1 -b .CVE
 
 pushd ..
-%patch0 -p1 -b .openssl-compatibility
+%patch9 -p1 -b .openssl-compatibility
 popd
 
 %build
@@ -528,6 +541,25 @@ done
 
 
 %changelog
+* Mon May 09 2022 Attila Lakatos <alakatos@redhat.com> - 8.2102.0-105
+- Address CVE-2022-24903, Heap-based overflow in TCP syslog server
+  resolves: rhbz#2081403
+
+* Tue Apr 19 2022 Attila Lakatos <alakatos@redhat.com> - 8.2102.0-104
+- Do not save patched doc files
+  resolves: rhbz#2069664
+
+* Tue Apr 05 2022 Attila Lakatos <alakatos@redhat.com> - 8.2102.0-103
+- Add deleteStateOnFileMove imfile module option
+  resolves: rhbz#2069664
+- Add inotify_rm_watch() inotify API call when object needs to be destroyed
+  resolves: rhbz#2070528
+- Fix error handling in gtlsRecordRecv, which can cause full CPU usage
+
+* Fri Mar 11 2022 Sergio Arroutbi <sarroutb@redhat.com> - 8.2102.0-102
+- Add action.errorfile.maxsize parameter
+  resolves: rhbz#2064318
+
 * Wed Jan 19 2022 Sergio Arroutbi <sarroutb@redhat.com> - 8.2102.0-101
 - Prioritize SAN
   resolves: rhbz#2021076
