@@ -5,7 +5,7 @@
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
 Version: 8.2102.0
-Release: 105%{?dist}
+Release: 111%{?dist}
 License: (GPLv3+ and ASL 2.0)
 URL: http://www.rsyslog.com/
 Source0: http://www.rsyslog.com/files/download/rsyslog/%{name}-%{version}.tar.gz
@@ -32,6 +32,11 @@ Patch10: rsyslog-8.2102.0-rhbz1909639-statefiles-fix.patch
 Patch11: rsyslog-8.2102.0-rhbz1909639-statefiles-doc.patch
 Patch12: rsyslog-8.2102.0-rhbz2046158-gnutls-broken-connection.patch
 Patch13: rsyslog-8.37.0-rhbz2081396-CVE-2022-24903.patch
+Patch14: rsyslog-8.2102.0-rhbz2124849-extra-ca-files.patch
+Patch15: rsyslog-8.2102.0-rhbz2124849-extra-ca-files-doc.patch
+Patch16: rsyslog-8.2102.0-rhbz2127404-libcap-ng.patch
+Patch17: rsyslog-8.2102.0-rhbz2157658-imklog.patch
+Patch18: rsyslog-8.2102.0-capabilities-drop-credential.patch
 
 BuildRequires: make
 BuildRequires: gcc
@@ -50,6 +55,7 @@ BuildRequires: python3-docutils
 # make sure systemd is in a version that isn't affected by rhbz#974132
 BuildRequires: systemd-devel >= 204-8
 BuildRequires: zlib-devel
+BuildRequires: libcap-ng-devel
 
 Recommends: %{name}-logrotate = %version-%release
 Requires: bash >= 2.0
@@ -115,7 +121,8 @@ BuildRequires: krb5-devel
 %package relp
 Summary: RELP protocol support for rsyslog
 Requires: %name = %version-%release
-BuildRequires: librelp-devel >= 1.2.16
+Requires: librelp >= 1.9.0
+BuildRequires: librelp-devel >= 1.9.0
 
 %package gnutls
 Summary: TLS protocol support for rsyslog via GnuTLS library
@@ -277,6 +284,11 @@ mv build doc
 %patch11 -p1
 %patch12 -p1 -b .gnutls-broken-connection
 %patch13 -p1 -b .CVE
+%patch14 -p1 -b .extra-ca-files
+%patch15 -p1 -b .extra-ca-files-doc
+%patch16 -p1 -b .libcap-ng
+%patch17 -p1 -b .imklog-leak
+%patch18 -p1 -b .capabilities-drop-credential
 
 pushd ..
 %patch9 -p1 -b .openssl-compatibility
@@ -341,6 +353,7 @@ autoreconf -if
 	--enable-imkafka \
 	--enable-impstats \
 	--enable-imptcp \
+	--enable-libcap-ng \
 	--enable-mail \
 	--enable-mmanon \
 	--enable-mmaudit \
@@ -541,6 +554,36 @@ done
 
 
 %changelog
+* Wed Feb 22 2023 Attila Lakatos <alakatos@redhat.com> - 8.2102.0-111
+- Rebuild
+  resolves: rhbz#2169748
+  resolves: rhbz#2158659
+
+* Fri Feb 17 2023 Attila Lakatos <alakatos@redhat.com> -8.2102.0-110
+- Do not preserve capabilities when changing credentials
+  resolves: rhbz#2169748
+- Remove unnecessary capability CAP_PERFMON
+- Add CAP_DAC_OVERRIDE to bypass file read and write permission checks
+  resolves: rhbz#2158659
+
+* Mon Jan 09 2023 Attila Lakatos <alakatos@redhat.com> - 8.2102.0-109
+- Make rsyslog-relp require librelp>= 1.9.0
+  resolves: rhbz#2124440
+- Reorder logrotate parameters to work with POSIXLY_CORRECT env var
+  resolves: rhbz#2124488
+
+* Fri Jan 06 2023 Attila Lakatos <alakatos@redhat.com> - 8.2102.0-108
+- Fix invalid memory adressing in imklog that could case abort
+  resolves: rhbz#2157659
+
+* Mon Nov 21 2022 Attila Lakatos <alakatos@redhat.com> - 8.2102.0-107
+- Drop capabilities to only the neccessary set with libcap-ng
+  resolves: rhbz#2127404
+
+* Tue Sep 06 2022 Sergio Arroutbi <sarroutb@redhat.com> - 8.2102.0-106
+- Enable multiple SSL CA files
+  resolves: rhbz#2124849
+
 * Mon May 09 2022 Attila Lakatos <alakatos@redhat.com> - 8.2102.0-105
 - Address CVE-2022-24903, Heap-based overflow in TCP syslog server
   resolves: rhbz#2081403
