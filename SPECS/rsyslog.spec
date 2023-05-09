@@ -5,7 +5,7 @@
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
 Version: 8.2102.0
-Release: 111%{?dist}
+Release: 113%{?dist}
 License: (GPLv3+ and ASL 2.0)
 URL: http://www.rsyslog.com/
 Source0: http://www.rsyslog.com/files/download/rsyslog/%{name}-%{version}.tar.gz
@@ -37,6 +37,7 @@ Patch15: rsyslog-8.2102.0-rhbz2124849-extra-ca-files-doc.patch
 Patch16: rsyslog-8.2102.0-rhbz2127404-libcap-ng.patch
 Patch17: rsyslog-8.2102.0-rhbz2157658-imklog.patch
 Patch18: rsyslog-8.2102.0-capabilities-drop-credential.patch
+Patch19: rsyslog-8.2102.0-capabilities-capnetraw.patch
 
 BuildRequires: make
 BuildRequires: gcc
@@ -56,6 +57,8 @@ BuildRequires: python3-docutils
 BuildRequires: systemd-devel >= 204-8
 BuildRequires: zlib-devel
 BuildRequires: libcap-ng-devel
+
+Conflicts: selinux-policy < 38.1.3-1
 
 Recommends: %{name}-logrotate = %version-%release
 Requires: bash >= 2.0
@@ -289,6 +292,7 @@ mv build doc
 %patch16 -p1 -b .libcap-ng
 %patch17 -p1 -b .imklog-leak
 %patch18 -p1 -b .capabilities-drop-credential
+%patch19 -p1 -b .capabilities-capnetraw
 
 pushd ..
 %patch9 -p1 -b .openssl-compatibility
@@ -554,6 +558,14 @@ done
 
 
 %changelog
+* Tue Mar 07 2023 Attila Lakatos <alakatos@redhat.com> - 8.2102.0-113
+- Do not allow having selinux-policy < 38.1.3-1
+  resolves: rhbz#2176386
+
+* Mon Mar 06 2023 Attila Lakatos <alakatos@redhat.com> - 8.2102.0-112
+- Add CAP_NET_RAW for initializing the libnet library for udpspoof
+  resolves: rhbz#2176387
+
 * Wed Feb 22 2023 Attila Lakatos <alakatos@redhat.com> - 8.2102.0-111
 - Rebuild
   resolves: rhbz#2169748
